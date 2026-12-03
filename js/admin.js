@@ -16,8 +16,6 @@
     cv: "CV Management"
   };
 
-  const SKILL_CATEGORY_ORDER = ["Frontend", "Backend & Database", "Tools"];
-
   let state = {
     profile: {},
     education: [],
@@ -671,112 +669,8 @@
 
   function renderAdminCvPreview() {
     const container = document.getElementById("adminCvPreview");
-    if (!container) return;
-
-    const { profile, education, skills, projects, experiences } = state;
-
-    const groupedSkills = new Map();
-    SKILL_CATEGORY_ORDER.forEach((cat) => groupedSkills.set(cat, []));
-    (skills || []).forEach((s) => {
-      const cat = s.category || "Lainnya";
-      if (!groupedSkills.has(cat)) groupedSkills.set(cat, []);
-      groupedSkills.get(cat).push(s.name);
-    });
-
-    const skillsHtml = Array.from(groupedSkills.entries())
-      .filter(([, list]) => list.length > 0)
-      .map(
-        ([cat, list]) => `
-        <div>
-          <div class="cv-skill-cat">${esc(cat)}</div>
-          <div class="cv-skill-items">${esc(list.join(", "))}</div>
-        </div>`
-      )
-      .join("");
-
-    const educationHtml = (education || [])
-      .map(
-        (edu) => `
-        <div class="cv-item">
-          <div class="cv-item-head">
-            <h3 class="cv-item-title">${esc(edu.institution)}</h3>
-            <span class="cv-item-meta">${esc(edu.period)}</span>
-          </div>
-          <div class="cv-item-sub">${esc(edu.degree)}${edu.location ? ` &mdash; ${esc(edu.location)}` : ""}</div>
-          ${edu.description ? `<p class="cv-item-desc">${esc(edu.description)}</p>` : ""}
-        </div>`
-      )
-      .join("");
-
-    const projectsHtml = (projects || [])
-      .map((proj) => {
-        const techs = Array.isArray(proj.technologies) ? proj.technologies : [];
-        const features = Array.isArray(proj.features) ? proj.features : [];
-        return `
-          <div class="cv-item">
-            <div class="cv-item-head">
-              <h3 class="cv-item-title">${esc(proj.title)}</h3>
-              ${proj.subtitle ? `<span class="cv-item-meta">${esc(proj.subtitle)}</span>` : ""}
-            </div>
-            <p class="cv-item-desc">${esc(proj.description)}</p>
-            ${features.length ? `<ul class="cv-bullets">${features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
-            ${techs.length ? `<div class="cv-tech-inline">Teknologi: ${esc(techs.join(", "))}</div>` : ""}
-          </div>`;
-      })
-      .join("");
-
-    const experienceHtml =
-      Array.isArray(experiences) && experiences.length
-        ? experiences
-            .map(
-              (exp) => `
-            <div class="cv-item">
-              <div class="cv-item-head">
-                <h3 class="cv-item-title">${esc(exp.role)}</h3>
-                <span class="cv-item-meta">${esc(exp.period)}</span>
-              </div>
-              <div class="cv-item-sub">${esc(exp.organization)}</div>
-              ${exp.description ? `<p class="cv-item-desc">${esc(exp.description)}</p>` : ""}
-            </div>`
-            )
-            .join("")
-        : `<p class="cv-item-desc">Belum ada pengalaman kerja formal yang dicantumkan.</p>`;
-
-    const contactParts = [
-      profile.location ? `<span>${esc(profile.location)}</span>` : "",
-      profile.email ? `<span>${esc(profile.email)}</span>` : "",
-      profile.phone ? `<span>${esc(profile.phone)}</span>` : "",
-      profile.github_label ? `<span>GitHub: ${esc(profile.github_label)}</span>` : "",
-      profile.linkedin_label ? `<span>LinkedIn: ${esc(profile.linkedin_label)}</span>` : ""
-    ].filter(Boolean);
-
-    container.innerHTML = `
-      <header class="cv-header">
-        <h1 class="cv-name">${esc(profile.full_name)}</h1>
-        <div class="cv-role">${esc(profile.role)}</div>
-        <div class="cv-contact-row">${contactParts.join("")}</div>
-      </header>
-      <section class="cv-section">
-        <h2 class="cv-section-title">Profile Summary</h2>
-        <p class="cv-item-desc">${esc(profile.cv_summary || profile.hero_summary)}</p>
-      </section>
-      <section class="cv-section">
-        <h2 class="cv-section-title">Education</h2>
-        ${educationHtml}
-      </section>
-      <section class="cv-section">
-        <h2 class="cv-section-title">Skills</h2>
-        <div class="cv-skills-grid">${skillsHtml}</div>
-      </section>
-      <section class="cv-section">
-        <h2 class="cv-section-title">Projects</h2>
-        ${projectsHtml}
-      </section>
-      <section class="cv-section">
-        <h2 class="cv-section-title">Experience</h2>
-        ${experienceHtml}
-      </section>
-    `;
+    if (!container || !window.CVRenderer) return;
+    window.CVRenderer.renderCvDocument(container, state);
   }
 
   /* ==========================================================================

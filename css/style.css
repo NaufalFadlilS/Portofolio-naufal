@@ -966,20 +966,29 @@ button {
 .cv-contact-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
+  align-items: center;
+  gap: 0.35rem 1.15rem;
   font-size: 0.86rem;
   color: #4B5563;
 }
 
-.cv-contact-row a {
-  color: #1F2937;
+.cv-contact-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cv-sheet a {
+  color: #1D4ED8;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
+.cv-sheet a:hover {
+  color: #1E40AF;
+}
+
 .cv-section {
   margin-bottom: 1.35rem;
-  break-inside: avoid;
 }
 
 .cv-section:last-child {
@@ -994,11 +1003,14 @@ button {
   border-bottom: 1px solid #D1D5DB;
   padding-bottom: 0.3rem;
   margin-bottom: 0.75rem;
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .cv-item {
   margin-bottom: 0.9rem;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .cv-item:last-child {
@@ -1038,11 +1050,14 @@ button {
 
 .cv-bullets {
   margin-top: 0.35rem;
-  padding-left: 1.1rem;
-  list-style: disc;
+  padding-left: 1.25rem;
+  list-style-type: disc;
+  list-style-position: outside;
 }
 
 .cv-bullets li {
+  display: list-item;
+  list-style-type: disc;
   font-size: 0.87rem;
   margin-bottom: 0.18rem;
 }
@@ -1051,6 +1066,8 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.9rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .cv-skill-cat {
@@ -1069,7 +1086,16 @@ button {
   font-size: 0.82rem;
   color: #2563EB;
   font-weight: 500;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+}
+
+.cv-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  color: #374151;
 }
 
 /* ==========================================================================

@@ -3,8 +3,8 @@
    Supports Desktop, Laptop, Tablet, Smartphone + Clean A4 PDF Export
    ========================================================================== */
 
-/* Tablet & Small Laptop (<= 1024px) */
-@media (max-width: 1024px) {
+/* Tablet & Small Laptop (<= 1024px, screen only so A4 print stays desktop-grid) */
+@media screen and (max-width: 1024px) {
   :root {
     --section-py: 4.5rem;
   }
@@ -24,8 +24,8 @@
   }
 }
 
-/* Mobile & Narrow Tablet (<= 768px) */
-@media (max-width: 768px) {
+/* Mobile & Narrow Tablet (<= 768px, screen only) */
+@media screen and (max-width: 768px) {
   :root {
     --section-py: 3.5rem;
     --nav-height: 66px;
@@ -149,8 +149,8 @@
   }
 }
 
-/* Compact Smartphone (<= 480px) */
-@media (max-width: 480px) {
+/* Compact Smartphone (<= 480px, screen only) */
+@media screen and (max-width: 480px) {
   .availability-badge {
     font-size: 0.78rem;
   }
@@ -176,7 +176,8 @@
   body {
     background: #FFFFFF !important;
     color: #111827 !important;
-    font-size: 10.5pt;
+    font-size: 10pt;
+    line-height: 1.48;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -193,11 +194,15 @@
 
   main,
   .section,
-  .container {
+  .container,
+  #cv-print-area {
+    display: block !important;
     padding: 0 !important;
     margin: 0 !important;
+    width: 100% !important;
     max-width: 100% !important;
     border: none !important;
+    background: #FFFFFF !important;
   }
 
   .cv-sheet {
@@ -211,14 +216,94 @@
     background: #FFFFFF !important;
   }
 
-  .cv-section,
+  /* Enforce clean A4 header, contact row, and 3-column skills grid */
+  .cv-header {
+    padding-bottom: 0.85rem !important;
+    margin-bottom: 1.1rem !important;
+    border-bottom: 2px solid #0B0E14 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cv-name {
+    font-size: 1.85rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .cv-role {
+    font-size: 1rem !important;
+    color: #2563EB !important;
+    margin-bottom: 0.55rem !important;
+  }
+
+  .cv-contact-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.25rem 1.05rem !important;
+    font-size: 0.85rem !important;
+    color: #374151 !important;
+  }
+
+  .cv-contact-item {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap;
+  }
+
+  .cv-section {
+    margin-bottom: 1.15rem !important;
+  }
+
+  .cv-section-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
   .cv-item {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  a {
+  .cv-item-head {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    gap: 1rem !important;
+  }
+
+  .cv-skills-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.9rem !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Ensure bullet markers appear reliably in exported PDFs */
+  .cv-bullets {
+    list-style-type: disc !important;
+    list-style-position: outside !important;
+    padding-left: 1.25rem !important;
+    margin-top: 0.3rem !important;
+  }
+
+  .cv-bullets li {
+    display: list-item !important;
+    list-style-type: disc !important;
+    color: #374151 !important;
+  }
+
+  .cv-bullets li::marker {
     color: #111827 !important;
-    text-decoration: none !important;
+  }
+
+  /* Keep CV links clickable and visually clear in PDF */
+  .cv-sheet a {
+    color: #1D4ED8 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 2px;
   }
 }

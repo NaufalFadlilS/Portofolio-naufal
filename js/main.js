@@ -223,17 +223,47 @@
     }
   }
 
-  function renderEducation(educationList) {
+  function renderEducation(educationList, profile) {
     const container = document.getElementById("educationContainer");
     if (!container || !Array.isArray(educationList)) return;
 
-    container.innerHTML = educationList
+    const prof = profile || {};
+    const isPh = (v) => typeof v === "string" && /\[[^\]]+\]/.test(v);
+    const hasRealProf = Boolean(prof.full_name && !isPh(prof.full_name));
+    const hasRealEdu = educationList.some((e) => e && e.institution && !isPh(e.institution));
+    const hasRealUni = Boolean(prof.university && !isPh(prof.university));
+
+    let list = educationList;
+    if (hasRealProf || hasRealEdu || hasRealUni) {
+      list = educationList
+        .filter((e) => !(isPh(e.institution) && (isPh(e.period) || isPh(e.location)) && (hasRealEdu || hasRealUni)))
+        .map((e) => ({
+          institution: !isPh(e.institution) ? e.institution : (hasRealUni ? prof.university : ""),
+          degree: !isPh(e.degree) ? e.degree : (!isPh(prof.major) ? prof.major : ""),
+          period: !isPh(e.period) ? e.period : "",
+          location: !isPh(e.location) ? e.location : (!isPh(prof.location) ? prof.location : ""),
+          description: !isPh(e.description) ? e.description : ""
+        }))
+        .filter((e) => e.institution || e.degree);
+
+      if (list.length === 0 && hasRealUni) {
+        list = [{
+          institution: prof.university,
+          degree: !isPh(prof.major) ? prof.major : "",
+          period: !isPh(prof.semester_info) ? prof.semester_info : "",
+          location: !isPh(prof.location) ? prof.location : "",
+          description: ""
+        }];
+      }
+    }
+
+    container.innerHTML = list
       .map(
         (edu) => `
         <article class="timeline-card">
           <div class="timeline-top">
-            <h3 class="timeline-title">${escapeHtml(edu.degree)}</h3>
-            <span class="timeline-period">${escapeHtml(edu.period)}</span>
+            <h3 class="timeline-title">${escapeHtml(edu.degree || edu.institution)}</h3>
+            ${edu.period ? `<span class="timeline-period">${escapeHtml(edu.period)}</span>` : ""}
           </div>
           <div class="timeline-org">
             ${escapeHtml(edu.institution)}${edu.location ? ` &middot; ${escapeHtml(edu.location)}` : ""}
@@ -318,7 +348,7 @@
     bindProfileFields(data.profile);
     renderSkills(data.skills);
     renderProjects(data.projects);
-    renderEducation(data.education);
+    renderEducation(data.education, data.profile);
     renderContact(data.profile);
   }
 
