@@ -504,5 +504,7 @@
     background: #FFFFFF !important;
     max-width: 100% !important;
     width: 100% !important;
+    min-height: auto !important;
+    overflow: visible !important;
   }
 }

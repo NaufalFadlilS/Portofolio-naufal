@@ -168,12 +168,20 @@
 
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 10mm;
 }
 
 @media print {
   html,
   body {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
     background: #FFFFFF !important;
     color: #111827 !important;
     font-size: 10pt;
@@ -203,17 +211,20 @@
     max-width: 100% !important;
     border: none !important;
     background: #FFFFFF !important;
+    overflow: visible !important;
   }
 
   .cv-sheet {
     width: 100% !important;
     max-width: 100% !important;
     min-height: auto !important;
-    padding: 0 !important;
+    padding: 6mm 8mm !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #FFFFFF !important;
+    overflow-wrap: break-word;
   }
 
   /* Enforce clean A4 header, contact row, and 3-column skills grid */
@@ -249,7 +260,8 @@
   .cv-contact-item {
     display: inline-flex !important;
     align-items: center !important;
-    white-space: nowrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .cv-section {
@@ -271,7 +283,19 @@
     flex-direction: row !important;
     justify-content: space-between !important;
     align-items: baseline !important;
-    gap: 1rem !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+  }
+
+  .cv-item-title {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .cv-item-meta {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    text-align: right !important;
   }
 
   .cv-skills-grid {

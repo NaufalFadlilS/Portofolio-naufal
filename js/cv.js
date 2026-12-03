@@ -51,12 +51,14 @@
   }
 
   function formatUrlLabel(url, explicitLabel) {
-    if (typeof explicitLabel === "string" && explicitLabel.trim() && !isPlaceholder(explicitLabel)) {
-      return explicitLabel.trim();
-    }
-    if (!url) return "";
-    return String(url)
-      .trim()
+    const raw =
+      typeof explicitLabel === "string" && explicitLabel.trim() && !isPlaceholder(explicitLabel)
+        ? explicitLabel.trim()
+        : url
+          ? String(url).trim()
+          : "";
+    if (!raw) return "";
+    return raw
       .replace(/^https?:\/\/(www\.)?/i, "")
       .replace(/\/+$/, "");
   }
