@@ -229,8 +229,13 @@
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #FFFFFF !important;
+    font-family: 'Times New Roman', Times, serif !important;
     line-height: 1.55 !important;
     overflow-wrap: break-word;
+  }
+
+  .cv-sheet * {
+    font-family: 'Times New Roman', Times, serif !important;
   }
 
   .cv-header {

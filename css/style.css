@@ -927,14 +927,15 @@ button {
   padding: 18mm 18mm 16mm;
   border-radius: var(--radius-sm);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  font-family: var(--font-body);
+  font-family: 'Times New Roman', Times, serif;
   line-height: 1.55;
 }
 
 .cv-sheet h1,
 .cv-sheet h2,
 .cv-sheet h3 {
-  font-family: var(--font-heading);
+  font-family: 'Times New Roman', Times, serif;
+  letter-spacing: normal;
   color: #0B0E14;
 }
 
@@ -952,7 +953,7 @@ button {
 .cv-name {
   font-size: 1.95rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   margin-bottom: 0.2rem;
 }
 
