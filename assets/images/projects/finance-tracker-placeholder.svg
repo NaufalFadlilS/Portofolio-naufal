@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#111722"/>
+  <rect x="24" y="24" width="752" height="402" rx="12" stroke="#263143" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <rect x="24" y="24" width="752" height="44" rx="12" fill="#0B0E14"/>
+  <circle cx="48" cy="46" r="5" fill="#263143"/>
+  <circle cx="66" cy="46" r="5" fill="#263143"/>
+  <circle cx="84" cy="46" r="5" fill="#263143"/>
+  <rect x="112" y="38" width="220" height="16" rx="4" fill="#182030"/>
+  <g opacity="0.9">
+    <rect x="364" y="168" width="72" height="52" rx="8" stroke="#5B9CFF" stroke-width="2" fill="#0B0E14"/>
+    <circle cx="386" cy="187" r="5" fill="#5B9CFF"/>
+    <path d="M372 212L392 195L406 207L416 198L428 212H372Z" fill="#5B9CFF" fill-opacity="0.35"/>
+  </g>
+  <text x="400" y="256" text-anchor="middle" fill="#EDF2FA" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600">Personal Finance Tracker</text>
+  <text x="400" y="284" text-anchor="middle" fill="#9AA7BA" font-family="system-ui, -apple-system, sans-serif" font-size="13">Placeholder Screenshot — Ganti dengan screenshot asli project Anda</text>
+  <text x="400" y="308" text-anchor="middle" fill="#5B9CFF" font-family="monospace" font-size="12">assets/images/projects/finance-tracker-placeholder.svg</text>
+</svg>

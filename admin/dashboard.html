@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Dashboard — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body data-page="admin-dashboard">
+  <!-- Auth Loading Gate (hidden once authenticated) -->
+  <div class="admin-loading" id="adminLoading">
+    Memverifikasi sesi admin...
+  </div>
+
+  <!-- Dashboard Shell (hidden until auth succeeds) -->
+  <div class="admin-shell is-hidden" id="adminShell">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar no-print" id="adminSidebar">
+      <div class="admin-sidebar-head">
+        <div>
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+            <span>Admin Panel</span>
+          </div>
+          <div class="admin-user-email" id="adminEmailLabel"></div>
+        </div>
+      </div>
+
+      <nav class="admin-nav" aria-label="Menu Admin Dashboard">
+        <button type="button" class="admin-nav-btn is-active" data-panel="profile">Profile</button>
+        <button type="button" class="admin-nav-btn" data-panel="education">Education</button>
+        <button type="button" class="admin-nav-btn" data-panel="skills">Skills</button>
+        <button type="button" class="admin-nav-btn" data-panel="projects">Projects</button>
+        <button type="button" class="admin-nav-btn" data-panel="experience">Experience</button>
+        <button type="button" class="admin-nav-btn" data-panel="cv">CV Management</button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <a href="../index.html" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">
+          Lihat Website Publik
+        </a>
+        <button type="button" class="btn btn--danger" id="logoutBtn">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="admin-main">
+      <header class="admin-topbar no-print">
+        <div class="admin-topbar-left">
+          <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="Buka menu sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 class="admin-page-title" id="adminPageTitle">Profile Management</h1>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" id="refreshDataBtn">
+          Muat Ulang Data
+        </button>
+      </header>
+
+      <main class="admin-content">
+        <!-- ================================================================
+             1. PROFILE MANAGEMENT
+             ================================================================ -->
+        <section class="admin-panel is-active" id="panel-profile">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title">Informasi Profil &amp; Kontak</h2>
+            </div>
+
+            <form class="form-stack" id="profileForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="prof_full_name">Nama Lengkap</label>
+                  <input class="form-input" id="prof_full_name" name="full_name" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_short_name">Nama Panggilan (Navbar)</label>
+                  <input class="form-input" id="prof_short_name" name="short_name" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_role">Role / Posisi yang Diminati</label>
+                  <input class="form-input" id="prof_role" name="role" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_location">Lokasi / Domisili</label>
+                  <input class="form-input" id="prof_location" name="location" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="prof_headline">Headline Hero</label>
+                  <input class="form-input" id="prof_headline" name="headline" required />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="prof_hero_summary">Deskripsi Singkat (Hero)</label>
+                  <textarea class="form-textarea" id="prof_hero_summary" name="hero_summary"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_availability_status">Status Ketersediaan Magang</label>
+                  <input class="form-input" id="prof_availability_status" name="availability_status" />
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <label class="form-checkbox">
+                    <input type="checkbox" id="prof_availability_active" name="availability_active" />
+                    Tampilkan badge ketersediaan magang di Hero
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_university">Universitas</label>
+                  <input class="form-input" id="prof_university" name="university" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_major">Program Studi</label>
+                  <input class="form-input" id="prof_major" name="major" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_semester_info">Info Semester</label>
+                  <input class="form-input" id="prof_semester_info" name="semester_info" placeholder="mis. Semester 6" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_phone">Nomor Telepon (Opsional untuk CV)</label>
+                  <input class="form-input" id="prof_phone" name="phone" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="prof_about_intro">About — Perkenalan Singkat</label>
+                  <textarea class="form-textarea" id="prof_about_intro" name="about_intro"></textarea>
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="prof_about_interest">About — Ketertarikan pada Frontend</label>
+                  <textarea class="form-textarea" id="prof_about_interest" name="about_interest"></textarea>
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="prof_about_goal">About — Tujuan Program Magang</label>
+                  <textarea class="form-textarea" id="prof_about_goal" name="about_goal"></textarea>
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="prof_cv_summary">Ringkasan Profil (CV Summary)</label>
+                  <textarea class="form-textarea" id="prof_cv_summary" name="cv_summary"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_email">Email Profesional</label>
+                  <input class="form-input" type="email" id="prof_email" name="email" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_github_url">Link GitHub (URL lengkap)</label>
+                  <input class="form-input" id="prof_github_url" name="github_url" placeholder="https://github.com/username" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_github_label">Label GitHub (Tampilan teks)</label>
+                  <input class="form-input" id="prof_github_label" name="github_label" placeholder="github.com/username" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_linkedin_url">Link LinkedIn (URL lengkap)</label>
+                  <input class="form-input" id="prof_linkedin_url" name="linkedin_url" placeholder="https://linkedin.com/in/username" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof_linkedin_label">Label LinkedIn (Tampilan teks)</label>
+                  <input class="form-input" id="prof_linkedin_label" name="linkedin_label" placeholder="linkedin.com/in/username" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan Perubahan Profil</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             2. EDUCATION MANAGEMENT
+             ================================================================ -->
+        <section class="admin-panel" id="panel-education">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title" id="eduFormTitle">Tambah Pendidikan</h2>
+            </div>
+
+            <form class="form-stack" id="educationForm">
+              <input type="hidden" name="id" id="edu_id" />
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="edu_institution">Institusi / Universitas</label>
+                  <input class="form-input" id="edu_institution" name="institution" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edu_degree">Jenjang &amp; Program Studi</label>
+                  <input class="form-input" id="edu_degree" name="degree" placeholder="mis. S1 Informatika" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edu_period">Periode</label>
+                  <input class="form-input" id="edu_period" name="period" placeholder="mis. 2023 – Sekarang" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="edu_location">Lokasi</label>
+                  <input class="form-input" id="edu_location" name="location" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="edu_description">Deskripsi Singkat</label>
+                  <textarea class="form-textarea" id="edu_description" name="description"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan Pendidikan</button>
+                <button type="button" class="btn btn--ghost" id="eduCancelBtn">Reset Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title">Daftar Pendidikan</h2>
+            </div>
+            <div class="admin-list" id="educationList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             3. SKILLS MANAGEMENT
+             ================================================================ -->
+        <section class="admin-panel" id="panel-skills">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title" id="skillFormTitle">Tambah Skill</h2>
+            </div>
+
+            <form class="form-stack" id="skillForm">
+              <input type="hidden" name="id" id="skill_id" />
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="skill_name">Nama Skill</label>
+                  <input class="form-input" id="skill_name" name="name" placeholder="mis. JavaScript" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="skill_category">Kategori</label>
+                  <select class="form-select" id="skill_category" name="category" required>
+                    <option value="Frontend">Frontend</option>
+                    <option value="Backend & Database">Backend &amp; Database</option>
+                    <option value="Tools">Tools</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="skill_level">Tingkat Penguasaan (Tanpa Persentase Palsu)</label>
+                  <input class="form-input" id="skill_level" name="level" placeholder="mis. Dasar / Menengah / Digunakan Sehari-hari" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="skill_sort">Urutan Tampil</label>
+                  <input class="form-input" type="number" id="skill_sort" name="sort_order" value="0" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="skill_note">Catatan Penggunaan</label>
+                  <input class="form-input" id="skill_note" name="note" placeholder="Deskripsi singkat penggunaan skill ini" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan Skill</button>
+                <button type="button" class="btn btn--ghost" id="skillCancelBtn">Reset Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title">Daftar Skills</h2>
+            </div>
+            <div class="admin-list" id="skillsList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             4. PROJECTS MANAGEMENT
+             ================================================================ -->
+        <section class="admin-panel" id="panel-projects">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title" id="projectFormTitle">Tambah Project</h2>
+            </div>
+
+            <form class="form-stack" id="projectForm">
+              <input type="hidden" name="id" id="proj_id" />
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="proj_title">Nama Project</label>
+                  <input class="form-input" id="proj_title" name="title" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj_subtitle">Kategori / Label</label>
+                  <input class="form-input" id="proj_subtitle" name="subtitle" placeholder="mis. Personal Project / Project Perkuliahan" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="proj_description">Deskripsi Project</label>
+                  <textarea class="form-textarea" id="proj_description" name="description" required></textarea>
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="proj_note">Catatan Penting (Opsional)</label>
+                  <input class="form-input" id="proj_note" name="note" placeholder="mis. Aplikasi menggunakan input manual dan belum terhubung ke bank/e-wallet" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="proj_technologies">Teknologi yang Digunakan (pisahkan dengan koma)</label>
+                  <input class="form-input" id="proj_technologies" name="technologies" placeholder="HTML, CSS, JavaScript" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="proj_features">Fitur Utama (tulis satu fitur per baris)</label>
+                  <textarea class="form-textarea" id="proj_features" name="features" placeholder="Menambahkan pemasukan&#10;Menambahkan pengeluaran"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj_github">Link GitHub</label>
+                  <input class="form-input" id="proj_github" name="github_url" placeholder="https://github.com/..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj_demo">Link Live Demo (Opsional)</label>
+                  <input class="form-input" id="proj_demo" name="demo_url" placeholder="https://..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj_image_file">Unggah Screenshot Baru (Supabase Storage)</label>
+                  <input class="form-input" type="file" id="proj_image_file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                  <span class="form-hint">PNG, JPG, WebP, atau SVG — maksimal 3 MB.</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj_image_url">Atau URL / Path Gambar</label>
+                  <input class="form-input" id="proj_image_url" name="image_url" placeholder="https://... atau assets/images/projects/..." />
+                </div>
+                <div class="form-group form-group--full is-hidden" id="projImagePreviewWrap">
+                  <span class="form-label">Pratinjau Screenshot</span>
+                  <div class="image-preview-box">
+                    <img id="projImagePreview" src="" alt="Preview screenshot project" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-checkbox">
+                    <input type="checkbox" id="proj_featured" name="featured" checked />
+                    Tampilkan di bagian Featured Projects (Home)
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="proj_sort">Urutan Tampil</label>
+                  <input class="form-input" type="number" id="proj_sort" name="sort_order" value="0" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="projSubmitBtn">Simpan Project</button>
+                <button type="button" class="btn btn--ghost" id="projCancelBtn">Reset Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title">Daftar Projects</h2>
+            </div>
+            <div class="admin-list" id="projectsList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             5. EXPERIENCE MANAGEMENT
+             ================================================================ -->
+        <section class="admin-panel" id="panel-experience">
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title" id="expFormTitle">Tambah Pengalaman</h2>
+            </div>
+
+            <form class="form-stack" id="experienceForm">
+              <input type="hidden" name="id" id="exp_id" />
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="exp_role">Peran / Posisi</label>
+                  <input class="form-input" id="exp_role" name="role" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="exp_org">Organisasi / Instansi</label>
+                  <input class="form-input" id="exp_org" name="organization" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="exp_period">Periode</label>
+                  <input class="form-input" id="exp_period" name="period" placeholder="mis. Sep 2024 – Jan 2025" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="exp_sort">Urutan Tampil</label>
+                  <input class="form-input" type="number" id="exp_sort" name="sort_order" value="0" />
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="form-label" for="exp_description">Deskripsi Aktivitas / Kontribusi</label>
+                  <textarea class="form-textarea" id="exp_description" name="description"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Simpan Pengalaman</button>
+                <button type="button" class="btn btn--ghost" id="expCancelBtn">Reset Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title">Daftar Pengalaman</h2>
+            </div>
+            <div class="admin-list" id="experienceList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             6. CV MANAGEMENT (Live Preview + Quick Update + PDF Download)
+             ================================================================ -->
+        <section class="admin-panel" id="panel-cv">
+          <div class="admin-card no-print">
+            <div class="admin-card-header">
+              <h2 class="admin-card-title">Pengelolaan &amp; Ekspor CV</h2>
+              <div class="form-actions" style="margin-top: 0;">
+                <a href="../cv.html" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">
+                  Buka Halaman CV Publik
+                </a>
+                <button type="button" class="btn btn--primary btn--sm" id="adminPrintCvBtn">
+                  Download CV PDF (A4)
+                </button>
+              </div>
+            </div>
+            <p class="form-hint" style="font-size: 0.88rem; color: var(--text-secondary);">
+              Preview di bawah ini selalu sinkron dengan data terbaru dari Profile, Education, Skills, Projects, dan Experience yang tersimpan di Supabase.
+            </p>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-header no-print">
+              <h2 class="admin-card-title">Live Preview CV (Format A4)</h2>
+            </div>
+            <article class="cv-sheet" id="adminCvPreview" aria-label="Preview CV Admin"></article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

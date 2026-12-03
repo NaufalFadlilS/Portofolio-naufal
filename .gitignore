@@ -1,0 +1,14 @@
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/settings.json

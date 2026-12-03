@@ -1,0 +1,839 @@
+/**
+ * Admin Dashboard Controller
+ * Mengelola seluruh operasi CRUD (Profile, Education, Skills, Projects, Experience)
+ * serta Live CV Preview & PDF Export yang langsung tersimpan ke Supabase.
+ */
+
+(function () {
+  "use strict";
+
+  const PANEL_TITLES = {
+    profile: "Profile Management",
+    education: "Education Management",
+    skills: "Skills Management",
+    projects: "Projects Management",
+    experience: "Experience Management",
+    cv: "CV Management"
+  };
+
+  const SKILL_CATEGORY_ORDER = ["Frontend", "Backend & Database", "Tools"];
+
+  let state = {
+    profile: {},
+    education: [],
+    skills: [],
+    projects: [],
+    experiences: []
+  };
+
+  function esc(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(toast._timer);
+    toast._timer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 3000);
+  }
+
+  /* ==========================================================================
+     Navigation & Mobile Sidebar
+     ========================================================================== */
+
+  function initNavigation() {
+    const navButtons = document.querySelectorAll(".admin-nav-btn");
+    const panels = document.querySelectorAll(".admin-panel");
+    const pageTitle = document.getElementById("adminPageTitle");
+    const sidebar = document.getElementById("adminSidebar");
+    const menuToggle = document.getElementById("adminMenuToggle");
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-panel");
+        navButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+        panels.forEach((p) => p.classList.toggle("is-active", p.id === `panel-${target}`));
+        if (pageTitle && PANEL_TITLES[target]) {
+          pageTitle.textContent = PANEL_TITLES[target];
+        }
+        if (sidebar) sidebar.classList.remove("is-open");
+      });
+    });
+
+    if (menuToggle && sidebar) {
+      menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("is-open");
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          sidebar.classList.contains("is-open") &&
+          !sidebar.contains(event.target) &&
+          !menuToggle.contains(event.target)
+        ) {
+          sidebar.classList.remove("is-open");
+        }
+      });
+    }
+  }
+
+  /* ==========================================================================
+     Data Loading & Rendering
+     ========================================================================== */
+
+  async function loadAllData() {
+    const remote = await window.SupabasePortfolio.fetchPublicData();
+    if (!remote) return;
+    state = remote;
+
+    populateProfileForm(state.profile);
+    renderEducationList();
+    renderSkillsList();
+    renderProjectsList();
+    renderExperienceList();
+    renderAdminCvPreview();
+  }
+
+  /* --------------------------------------------------------------------------
+     1. Profile
+     -------------------------------------------------------------------------- */
+
+  function populateProfileForm(profile) {
+    const form = document.getElementById("profileForm");
+    if (!form || !profile) return;
+
+    const textFields = [
+      "full_name",
+      "short_name",
+      "role",
+      "location",
+      "headline",
+      "hero_summary",
+      "availability_status",
+      "university",
+      "major",
+      "semester_info",
+      "phone",
+      "about_intro",
+      "about_interest",
+      "about_goal",
+      "cv_summary",
+      "email",
+      "github_url",
+      "github_label",
+      "linkedin_url",
+      "linkedin_label"
+    ];
+
+    textFields.forEach((field) => {
+      if (form.elements[field]) {
+        form.elements[field].value = profile[field] || "";
+      }
+    });
+
+    if (form.elements.availability_active) {
+      form.elements.availability_active.checked = profile.availability_active !== false;
+    }
+  }
+
+  function initProfileForm() {
+    const form = document.getElementById("profileForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      try {
+        const payload = {
+          full_name: form.full_name.value.trim(),
+          short_name: form.short_name.value.trim(),
+          role: form.role.value.trim(),
+          location: form.location.value.trim(),
+          headline: form.headline.value.trim(),
+          hero_summary: form.hero_summary.value.trim(),
+          availability_status: form.availability_status.value.trim(),
+          availability_active: form.availability_active.checked,
+          university: form.university.value.trim(),
+          major: form.major.value.trim(),
+          semester_info: form.semester_info.value.trim(),
+          phone: form.phone.value.trim(),
+          about_intro: form.about_intro.value.trim(),
+          about_interest: form.about_interest.value.trim(),
+          about_goal: form.about_goal.value.trim(),
+          cv_summary: form.cv_summary.value.trim(),
+          email: form.email.value.trim(),
+          github_url: form.github_url.value.trim(),
+          github_label: form.github_label.value.trim(),
+          linkedin_url: form.linkedin_url.value.trim(),
+          linkedin_label: form.linkedin_label.value.trim()
+        };
+
+        await window.SupabasePortfolio.upsertProfile(payload);
+        await loadAllData();
+        showToast("Profil berhasil diperbarui.");
+      } catch (err) {
+        showToast(`Gagal menyimpan profil: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     2. Education
+     -------------------------------------------------------------------------- */
+
+  function resetEducationForm() {
+    const form = document.getElementById("educationForm");
+    if (!form) return;
+    form.reset();
+    form.id.value = "";
+    document.getElementById("eduFormTitle").textContent = "Tambah Pendidikan";
+  }
+
+  function renderEducationList() {
+    const container = document.getElementById("educationList");
+    if (!container) return;
+
+    if (!state.education.length) {
+      container.innerHTML = `<div class="admin-empty">Belum ada data pendidikan.</div>`;
+      return;
+    }
+
+    container.innerHTML = state.education
+      .map(
+        (item) => `
+        <div class="admin-list-item">
+          <div class="admin-list-info">
+            <span class="admin-list-title">${esc(item.degree)} — ${esc(item.institution)}</span>
+            <span class="admin-list-meta">${esc(item.period)}${item.location ? ` &middot; ${esc(item.location)}` : ""}</span>
+          </div>
+          <div class="admin-list-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-edit-edu="${esc(item.id)}">Edit</button>
+            <button type="button" class="btn btn--danger" data-delete-edu="${esc(item.id)}">Hapus</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    container.querySelectorAll("[data-edit-edu]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = state.education.find((e) => e.id === btn.getAttribute("data-edit-edu"));
+        if (!item) return;
+        const form = document.getElementById("educationForm");
+        form.id.value = item.id;
+        form.institution.value = item.institution || "";
+        form.degree.value = item.degree || "";
+        form.period.value = item.period || "";
+        form.location.value = item.location || "";
+        form.description.value = item.description || "";
+        document.getElementById("eduFormTitle").textContent = "Edit Pendidikan";
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    container.querySelectorAll("[data-delete-edu]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.confirm("Hapus data pendidikan ini?")) return;
+        try {
+          await window.SupabasePortfolio.deleteRow("education", btn.getAttribute("data-delete-edu"));
+          await loadAllData();
+          resetEducationForm();
+          showToast("Data pendidikan dihapus.");
+        } catch (err) {
+          showToast(`Gagal menghapus: ${err.message}`);
+        }
+      });
+    });
+  }
+
+  function initEducationForm() {
+    const form = document.getElementById("educationForm");
+    const cancelBtn = document.getElementById("eduCancelBtn");
+    if (cancelBtn) cancelBtn.addEventListener("click", resetEducationForm);
+    if (!form) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      try {
+        await window.SupabasePortfolio.saveRow("education", {
+          id: form.id.value || undefined,
+          institution: form.institution.value.trim(),
+          degree: form.degree.value.trim(),
+          period: form.period.value.trim(),
+          location: form.location.value.trim(),
+          description: form.description.value.trim()
+        });
+        await loadAllData();
+        resetEducationForm();
+        showToast("Data pendidikan tersimpan.");
+      } catch (err) {
+        showToast(`Gagal menyimpan pendidikan: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     3. Skills
+     -------------------------------------------------------------------------- */
+
+  function resetSkillForm() {
+    const form = document.getElementById("skillForm");
+    if (!form) return;
+    form.reset();
+    form.id.value = "";
+    form.sort_order.value = "0";
+    document.getElementById("skillFormTitle").textContent = "Tambah Skill";
+  }
+
+  function renderSkillsList() {
+    const container = document.getElementById("skillsList");
+    if (!container) return;
+
+    if (!state.skills.length) {
+      container.innerHTML = `<div class="admin-empty">Belum ada data skill.</div>`;
+      return;
+    }
+
+    container.innerHTML = state.skills
+      .map(
+        (item) => `
+        <div class="admin-list-item">
+          <div class="admin-list-info">
+            <span class="admin-list-title">${esc(item.name)}</span>
+            <span class="admin-list-meta">${esc(item.category)}${item.level ? ` &middot; ${esc(item.level)}` : ""}</span>
+          </div>
+          <div class="admin-list-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-edit-skill="${esc(item.id)}">Edit</button>
+            <button type="button" class="btn btn--danger" data-delete-skill="${esc(item.id)}">Hapus</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    container.querySelectorAll("[data-edit-skill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = state.skills.find((s) => s.id === btn.getAttribute("data-edit-skill"));
+        if (!item) return;
+        const form = document.getElementById("skillForm");
+        form.id.value = item.id;
+        form.name.value = item.name || "";
+        form.category.value = item.category || "Frontend";
+        form.level.value = item.level || "";
+        form.note.value = item.note || "";
+        form.sort_order.value = String(item.sort_order ?? 0);
+        document.getElementById("skillFormTitle").textContent = "Edit Skill";
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    container.querySelectorAll("[data-delete-skill]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.confirm("Hapus skill ini?")) return;
+        try {
+          await window.SupabasePortfolio.deleteRow("skills", btn.getAttribute("data-delete-skill"));
+          await loadAllData();
+          resetSkillForm();
+          showToast("Skill dihapus.");
+        } catch (err) {
+          showToast(`Gagal menghapus: ${err.message}`);
+        }
+      });
+    });
+  }
+
+  function initSkillForm() {
+    const form = document.getElementById("skillForm");
+    const cancelBtn = document.getElementById("skillCancelBtn");
+    if (cancelBtn) cancelBtn.addEventListener("click", resetSkillForm);
+    if (!form) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      try {
+        await window.SupabasePortfolio.saveRow("skills", {
+          id: form.id.value || undefined,
+          name: form.name.value.trim(),
+          category: form.category.value,
+          level: form.level.value.trim(),
+          note: form.note.value.trim(),
+          sort_order: Number(form.sort_order.value) || 0
+        });
+        await loadAllData();
+        resetSkillForm();
+        showToast("Skill berhasil disimpan.");
+      } catch (err) {
+        showToast(`Gagal menyimpan skill: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     4. Projects (with Screenshot Upload to Supabase Storage)
+     -------------------------------------------------------------------------- */
+
+  function updateProjectImagePreview(url) {
+    const wrap = document.getElementById("projImagePreviewWrap");
+    const img = document.getElementById("projImagePreview");
+    if (!wrap || !img) return;
+    if (url) {
+      const resolved =
+        url.startsWith("http") || url.startsWith("blob:") || url.startsWith("../")
+          ? url
+          : `../${url}`;
+      img.src = resolved;
+      wrap.classList.remove("is-hidden");
+    } else {
+      img.src = "";
+      wrap.classList.add("is-hidden");
+    }
+  }
+
+  function resetProjectForm() {
+    const form = document.getElementById("projectForm");
+    if (!form) return;
+    form.reset();
+    form.id.value = "";
+    form.featured.checked = true;
+    form.sort_order.value = "0";
+    const fileInput = document.getElementById("proj_image_file");
+    if (fileInput) fileInput.value = "";
+    updateProjectImagePreview("");
+    document.getElementById("projectFormTitle").textContent = "Tambah Project";
+  }
+
+  function renderProjectsList() {
+    const container = document.getElementById("projectsList");
+    if (!container) return;
+
+    if (!state.projects.length) {
+      container.innerHTML = `<div class="admin-empty">Belum ada data project.</div>`;
+      return;
+    }
+
+    container.innerHTML = state.projects
+      .map((item) => {
+        const techs = Array.isArray(item.technologies) ? item.technologies.join(", ") : "";
+        return `
+          <div class="admin-list-item">
+            <div class="admin-list-info">
+              <span class="admin-list-title">${esc(item.title)}</span>
+              <span class="admin-list-meta">${esc(item.subtitle || "Project")}${techs ? ` &middot; ${esc(techs)}` : ""}</span>
+            </div>
+            <div class="admin-list-actions">
+              <button type="button" class="btn btn--ghost btn--sm" data-edit-proj="${esc(item.id)}">Edit</button>
+              <button type="button" class="btn btn--danger" data-delete-proj="${esc(item.id)}">Hapus</button>
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    container.querySelectorAll("[data-edit-proj]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = state.projects.find((p) => p.id === btn.getAttribute("data-edit-proj"));
+        if (!item) return;
+        const form = document.getElementById("projectForm");
+        form.id.value = item.id;
+        form.title.value = item.title || "";
+        form.subtitle.value = item.subtitle || "";
+        form.description.value = item.description || "";
+        form.note.value = item.note || "";
+        form.technologies.value = Array.isArray(item.technologies) ? item.technologies.join(", ") : "";
+        form.features.value = Array.isArray(item.features) ? item.features.join("\n") : "";
+        form.github_url.value = item.github_url || "";
+        form.demo_url.value = item.demo_url || "";
+        form.image_url.value = item.image_url || "";
+        form.featured.checked = item.featured !== false;
+        form.sort_order.value = String(item.sort_order ?? 0);
+        updateProjectImagePreview(item.image_url || "");
+        document.getElementById("projectFormTitle").textContent = "Edit Project";
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    container.querySelectorAll("[data-delete-proj]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.confirm("Hapus project ini?")) return;
+        try {
+          await window.SupabasePortfolio.deleteRow("projects", btn.getAttribute("data-delete-proj"));
+          await loadAllData();
+          resetProjectForm();
+          showToast("Project dihapus.");
+        } catch (err) {
+          showToast(`Gagal menghapus: ${err.message}`);
+        }
+      });
+    });
+  }
+
+  function initProjectForm() {
+    const form = document.getElementById("projectForm");
+    const cancelBtn = document.getElementById("projCancelBtn");
+    const fileInput = document.getElementById("proj_image_file");
+    const urlInput = document.getElementById("proj_image_url");
+
+    if (cancelBtn) cancelBtn.addEventListener("click", resetProjectForm);
+
+    if (fileInput) {
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (file) {
+          updateProjectImagePreview(URL.createObjectURL(file));
+        }
+      });
+    }
+
+    if (urlInput) {
+      urlInput.addEventListener("input", () => {
+        updateProjectImagePreview(urlInput.value.trim());
+      });
+    }
+
+    if (!form) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitBtn = document.getElementById("projSubmitBtn");
+      submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = "Menyimpan...";
+
+      try {
+        let imageUrl = form.image_url.value.trim();
+        const file = fileInput && fileInput.files && fileInput.files[0];
+
+        if (file) {
+          submitBtn.textContent = "Mengunggah gambar...";
+          imageUrl = await window.SupabasePortfolio.uploadProjectImage(file);
+        }
+
+        const technologies = form.technologies.value
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        const features = form.features.value
+          .split("\n")
+          .map((f) => f.trim())
+          .filter(Boolean);
+
+        await window.SupabasePortfolio.saveRow("projects", {
+          id: form.id.value || undefined,
+          title: form.title.value.trim(),
+          subtitle: form.subtitle.value.trim(),
+          description: form.description.value.trim(),
+          note: form.note.value.trim(),
+          technologies,
+          features,
+          github_url: form.github_url.value.trim(),
+          demo_url: form.demo_url.value.trim(),
+          image_url: imageUrl,
+          featured: form.featured.checked,
+          sort_order: Number(form.sort_order.value) || 0
+        });
+
+        await loadAllData();
+        resetProjectForm();
+        showToast("Project berhasil disimpan.");
+      } catch (err) {
+        showToast(`Gagal menyimpan project: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     5. Experience
+     -------------------------------------------------------------------------- */
+
+  function resetExperienceForm() {
+    const form = document.getElementById("experienceForm");
+    if (!form) return;
+    form.reset();
+    form.id.value = "";
+    form.sort_order.value = "0";
+    document.getElementById("expFormTitle").textContent = "Tambah Pengalaman";
+  }
+
+  function renderExperienceList() {
+    const container = document.getElementById("experienceList");
+    if (!container) return;
+
+    if (!state.experiences.length) {
+      container.innerHTML = `<div class="admin-empty">Belum ada data pengalaman.</div>`;
+      return;
+    }
+
+    container.innerHTML = state.experiences
+      .map(
+        (item) => `
+        <div class="admin-list-item">
+          <div class="admin-list-info">
+            <span class="admin-list-title">${esc(item.role)} — ${esc(item.organization)}</span>
+            <span class="admin-list-meta">${esc(item.period)}</span>
+          </div>
+          <div class="admin-list-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-edit-exp="${esc(item.id)}">Edit</button>
+            <button type="button" class="btn btn--danger" data-delete-exp="${esc(item.id)}">Hapus</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    container.querySelectorAll("[data-edit-exp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = state.experiences.find((e) => e.id === btn.getAttribute("data-edit-exp"));
+        if (!item) return;
+        const form = document.getElementById("experienceForm");
+        form.id.value = item.id;
+        form.role.value = item.role || "";
+        form.organization.value = item.organization || "";
+        form.period.value = item.period || "";
+        form.description.value = item.description || "";
+        form.sort_order.value = String(item.sort_order ?? 0);
+        document.getElementById("expFormTitle").textContent = "Edit Pengalaman";
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    container.querySelectorAll("[data-delete-exp]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.confirm("Hapus pengalaman ini?")) return;
+        try {
+          await window.SupabasePortfolio.deleteRow("experiences", btn.getAttribute("data-delete-exp"));
+          await loadAllData();
+          resetExperienceForm();
+          showToast("Pengalaman dihapus.");
+        } catch (err) {
+          showToast(`Gagal menghapus: ${err.message}`);
+        }
+      });
+    });
+  }
+
+  function initExperienceForm() {
+    const form = document.getElementById("experienceForm");
+    const cancelBtn = document.getElementById("expCancelBtn");
+    if (cancelBtn) cancelBtn.addEventListener("click", resetExperienceForm);
+    if (!form) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      try {
+        await window.SupabasePortfolio.saveRow("experiences", {
+          id: form.id.value || undefined,
+          role: form.role.value.trim(),
+          organization: form.organization.value.trim(),
+          period: form.period.value.trim(),
+          description: form.description.value.trim(),
+          sort_order: Number(form.sort_order.value) || 0
+        });
+        await loadAllData();
+        resetExperienceForm();
+        showToast("Pengalaman berhasil disimpan.");
+      } catch (err) {
+        showToast(`Gagal menyimpan pengalaman: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     6. CV Management (Live A4 Preview & PDF Download)
+     -------------------------------------------------------------------------- */
+
+  function renderAdminCvPreview() {
+    const container = document.getElementById("adminCvPreview");
+    if (!container) return;
+
+    const { profile, education, skills, projects, experiences } = state;
+
+    const groupedSkills = new Map();
+    SKILL_CATEGORY_ORDER.forEach((cat) => groupedSkills.set(cat, []));
+    (skills || []).forEach((s) => {
+      const cat = s.category || "Lainnya";
+      if (!groupedSkills.has(cat)) groupedSkills.set(cat, []);
+      groupedSkills.get(cat).push(s.name);
+    });
+
+    const skillsHtml = Array.from(groupedSkills.entries())
+      .filter(([, list]) => list.length > 0)
+      .map(
+        ([cat, list]) => `
+        <div>
+          <div class="cv-skill-cat">${esc(cat)}</div>
+          <div class="cv-skill-items">${esc(list.join(", "))}</div>
+        </div>`
+      )
+      .join("");
+
+    const educationHtml = (education || [])
+      .map(
+        (edu) => `
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <h3 class="cv-item-title">${esc(edu.institution)}</h3>
+            <span class="cv-item-meta">${esc(edu.period)}</span>
+          </div>
+          <div class="cv-item-sub">${esc(edu.degree)}${edu.location ? ` &mdash; ${esc(edu.location)}` : ""}</div>
+          ${edu.description ? `<p class="cv-item-desc">${esc(edu.description)}</p>` : ""}
+        </div>`
+      )
+      .join("");
+
+    const projectsHtml = (projects || [])
+      .map((proj) => {
+        const techs = Array.isArray(proj.technologies) ? proj.technologies : [];
+        const features = Array.isArray(proj.features) ? proj.features : [];
+        return `
+          <div class="cv-item">
+            <div class="cv-item-head">
+              <h3 class="cv-item-title">${esc(proj.title)}</h3>
+              ${proj.subtitle ? `<span class="cv-item-meta">${esc(proj.subtitle)}</span>` : ""}
+            </div>
+            <p class="cv-item-desc">${esc(proj.description)}</p>
+            ${features.length ? `<ul class="cv-bullets">${features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+            ${techs.length ? `<div class="cv-tech-inline">Teknologi: ${esc(techs.join(", "))}</div>` : ""}
+          </div>`;
+      })
+      .join("");
+
+    const experienceHtml =
+      Array.isArray(experiences) && experiences.length
+        ? experiences
+            .map(
+              (exp) => `
+            <div class="cv-item">
+              <div class="cv-item-head">
+                <h3 class="cv-item-title">${esc(exp.role)}</h3>
+                <span class="cv-item-meta">${esc(exp.period)}</span>
+              </div>
+              <div class="cv-item-sub">${esc(exp.organization)}</div>
+              ${exp.description ? `<p class="cv-item-desc">${esc(exp.description)}</p>` : ""}
+            </div>`
+            )
+            .join("")
+        : `<p class="cv-item-desc">Belum ada pengalaman kerja formal yang dicantumkan.</p>`;
+
+    const contactParts = [
+      profile.location ? `<span>${esc(profile.location)}</span>` : "",
+      profile.email ? `<span>${esc(profile.email)}</span>` : "",
+      profile.phone ? `<span>${esc(profile.phone)}</span>` : "",
+      profile.github_label ? `<span>GitHub: ${esc(profile.github_label)}</span>` : "",
+      profile.linkedin_label ? `<span>LinkedIn: ${esc(profile.linkedin_label)}</span>` : ""
+    ].filter(Boolean);
+
+    container.innerHTML = `
+      <header class="cv-header">
+        <h1 class="cv-name">${esc(profile.full_name)}</h1>
+        <div class="cv-role">${esc(profile.role)}</div>
+        <div class="cv-contact-row">${contactParts.join("")}</div>
+      </header>
+      <section class="cv-section">
+        <h2 class="cv-section-title">Profile Summary</h2>
+        <p class="cv-item-desc">${esc(profile.cv_summary || profile.hero_summary)}</p>
+      </section>
+      <section class="cv-section">
+        <h2 class="cv-section-title">Education</h2>
+        ${educationHtml}
+      </section>
+      <section class="cv-section">
+        <h2 class="cv-section-title">Skills</h2>
+        <div class="cv-skills-grid">${skillsHtml}</div>
+      </section>
+      <section class="cv-section">
+        <h2 class="cv-section-title">Projects</h2>
+        ${projectsHtml}
+      </section>
+      <section class="cv-section">
+        <h2 class="cv-section-title">Experience</h2>
+        ${experienceHtml}
+      </section>
+    `;
+  }
+
+  /* ==========================================================================
+     Bootstrap
+     ========================================================================== */
+
+  async function initDashboard() {
+    const session = await window.AdminAuth.requireAdminSession();
+    if (!session) return;
+
+    document.getElementById("adminLoading").classList.add("is-hidden");
+    document.getElementById("adminShell").classList.remove("is-hidden");
+
+    const emailLabel = document.getElementById("adminEmailLabel");
+    if (emailLabel && session.user) {
+      emailLabel.textContent = session.user.email || "";
+    }
+
+    initNavigation();
+    initProfileForm();
+    initEducationForm();
+    initSkillForm();
+    initProjectForm();
+    initExperienceForm();
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", window.AdminAuth.handleLogout);
+
+    const refreshBtn = document.getElementById("refreshDataBtn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", async () => {
+        try {
+          await loadAllData();
+          showToast("Data berhasil dimuat ulang.");
+        } catch (err) {
+          showToast(`Gagal memuat ulang: ${err.message}`);
+        }
+      });
+    }
+
+    const printBtn = document.getElementById("adminPrintCvBtn");
+    if (printBtn) {
+      printBtn.addEventListener("click", () => {
+        window.print();
+      });
+    }
+
+    try {
+      await loadAllData();
+    } catch (err) {
+      showToast(`Gagal memuat data awal: ${err.message}`);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (document.body.getAttribute("data-page") === "admin-dashboard") {
+      initDashboard();
+    }
+  });
+})();

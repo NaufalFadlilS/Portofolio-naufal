@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Login — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="admin-auth-body" data-page="admin-login">
+  <main class="auth-card">
+    <div class="auth-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span>Admin Panel</span>
+      </div>
+      <h1 class="auth-title">Masuk sebagai Admin</h1>
+      <p class="auth-subtitle">
+        Autentikasi menggunakan akun admin Supabase untuk mengelola portofolio dan CV digital.
+      </p>
+    </div>
+
+    <div class="alert alert--warning is-hidden" id="configWarning" role="alert">
+      Supabase belum dikonfigurasi. Isi <code>url</code> dan <code>anonKey</code> di <code>js/supabase.js</code> terlebih dahulu.
+    </div>
+
+    <div class="alert alert--error is-hidden" id="loginError" role="alert"></div>
+
+    <form class="form-stack" id="adminLoginForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Admin</label>
+        <input
+          class="form-input"
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="email"
+          placeholder="admin@example.com"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          class="form-input"
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="current-password"
+          placeholder="Masukkan password"
+          required
+        />
+      </div>
+
+      <button class="btn btn--primary" type="submit" id="loginSubmitBtn">
+        Masuk ke Dashboard
+      </button>
+    </form>
+
+    <a href="../index.html" class="auth-footer-link">
+      &larr; Kembali ke Website Utama
+    </a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

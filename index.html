@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Portofolio pribadi Frontend Developer Intern — profil, kemampuan teknis, project, dan CV digital." />
+  <title>Portfolio — Frontend Developer Intern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+
+<body data-page="home">
+  <!-- Header & Navigation (No Admin Link) -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand" aria-label="Beranda Portfolio">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span data-bind="short_name">[Nama Panggilan]</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false"
+        aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+        <a href="index.html" class="nav-link is-active">Home</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="projects.html" class="nav-link">Projects</a>
+        <a href="cv.html" class="nav-link">CV</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+          <div class="availability-badge" id="availabilityBadge">
+            <span class="availability-dot" aria-hidden="true"></span>
+            <span data-bind="availability_status">Tersedia untuk Magang — Frontend Developer Intern</span>
+          </div>
+
+          <div class="hero-identity">
+            <span class="hero-name" data-bind="full_name">[Nama Lengkap Anda]</span>
+            <span class="hero-separator" aria-hidden="true">/</span>
+            <span class="hero-role" data-bind="role">Frontend Developer Intern</span>
+          </div>
+
+          <h1 class="hero-headline" data-bind="headline">
+            Building simple interfaces into meaningful digital experiences.
+          </h1>
+
+          <p class="hero-description" data-bind="hero_summary">
+            Mahasiswa Informatika yang fokus mempelajari dan membangun antarmuka web yang bersih, responsif, dan nyaman
+            digunakan.
+          </p>
+
+          <div class="hero-actions">
+            <a href="projects.html" class="btn btn--primary">
+              View Projects
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="cv.html" class="btn btn--secondary">
+              View CV
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <div class="hero-meta-item">
+              <span class="hero-meta-label">Fokus Posisi</span>
+              <span class="hero-meta-value" data-bind="role">Frontend Developer Intern</span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="hero-meta-label">Pendidikan</span>
+              <span class="hero-meta-value"><span data-bind="major">Informatika</span> — <span
+                  data-bind="university">[Nama Universitas]</span></span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="hero-meta-label">Domisili</span>
+              <span class="hero-meta-value" data-bind="location">[Kota, Indonesia]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Preview -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">About Me</span>
+            <h2 class="section-title">Tentang Saya</h2>
+          </div>
+          <a href="about.html" class="section-link">
+            Selengkapnya
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-story">
+            <p data-bind="about_intro"></p>
+            <p data-bind="about_goal"></p>
+          </div>
+          <div class="surface-card">
+            <h3>Ringkasan Profil</h3>
+            <div class="fact-list">
+              <div class="fact-item">
+                <span class="fact-label">Status</span>
+                <span class="fact-value">Mahasiswa <span data-bind="major">Informatika</span> (<span
+                    data-bind="semester_info">[Semester]</span>)</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label">Universitas</span>
+                <span class="fact-value" data-bind="university">[Nama Universitas]</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label">Minat Utama</span>
+                <span class="fact-value">Frontend Web Development</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills Overview -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Technical Skills</span>
+            <h2 class="section-title">Kemampuan Teknis</h2>
+            <p class="section-subtitle">
+              Disusun berdasarkan kategori dan tingkat penguasaan aktual tanpa persentase yang dibuat-buat.
+            </p>
+          </div>
+        </div>
+
+        <div class="skills-grid" id="skillsContainer">
+          <!-- Rendered dynamically by js/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Projects -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Selected Work</span>
+            <h2 class="section-title">Projects</h2>
+            <p class="section-subtitle">
+              Dokumentasi project pribadi dan perkuliahan yang dikerjakan untuk melatih pengembangan antarmuka web.
+            </p>
+          </div>
+          <a href="projects.html" class="section-link">
+            Lihat Semua Project
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div class="projects-grid" id="featuredProjectsContainer">
+          <!-- Rendered dynamically by js/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <span class="section-kicker">Internship Inquiry</span>
+            <h2 class="cta-band-title">Tertarik berdiskusi tentang peluang magang?</h2>
+            <p>
+              Anda dapat melihat CV digital saya secara langsung atau menghubungi saya melalui email, GitHub, dan
+              LinkedIn.
+            </p>
+          </div>
+          <div class="cta-band-actions">
+            <a href="contact.html" class="btn btn--primary">Hubungi Saya</a>
+            <a href="cv.html" class="btn btn--secondary">Buka CV Digital</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        &copy; <span id="footerYear"></span> <span data-bind="full_name">[Nama Lengkap Anda]</span>. Dibangun dengan
+        HTML, CSS, dan JavaScript.
+      </p>
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="projects.html">Projects</a>
+        <a href="cv.html">CV</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
