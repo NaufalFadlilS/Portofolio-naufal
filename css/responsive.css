@@ -168,10 +168,14 @@
 
 @page {
   size: A4 portrait;
-  margin: 10mm;
+  margin: 12mm;
 }
 
 @media print {
+  html {
+    font-size: 16px !important;
+  }
+
   html,
   body {
     display: block !important;
@@ -184,8 +188,8 @@
     overflow: visible !important;
     background: #FFFFFF !important;
     color: #111827 !important;
-    font-size: 10pt;
-    line-height: 1.48;
+    font-family: var(--font-body) !important;
+    line-height: 1.65 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -214,37 +218,24 @@
     overflow: visible !important;
   }
 
+  /* Match screen .cv-sheet (210mm, 18mm/16mm padding, 1.55 line-height) 1:1 */
   .cv-sheet {
     width: 100% !important;
     max-width: 100% !important;
     min-height: auto !important;
-    padding: 6mm 8mm !important;
+    padding: 4mm 6mm !important;
     margin: 0 !important;
     box-sizing: border-box !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #FFFFFF !important;
+    line-height: 1.55 !important;
     overflow-wrap: break-word;
   }
 
-  /* Enforce clean A4 header, contact row, and 3-column skills grid */
   .cv-header {
-    padding-bottom: 0.85rem !important;
-    margin-bottom: 1.1rem !important;
-    border-bottom: 2px solid #0B0E14 !important;
     break-inside: avoid;
     page-break-inside: avoid;
-  }
-
-  .cv-name {
-    font-size: 1.85rem !important;
-    line-height: 1.15 !important;
-  }
-
-  .cv-role {
-    font-size: 1rem !important;
-    color: #2563EB !important;
-    margin-bottom: 0.55rem !important;
   }
 
   .cv-contact-row {
@@ -252,9 +243,6 @@
     flex-direction: row !important;
     flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 0.25rem 1.05rem !important;
-    font-size: 0.85rem !important;
-    color: #374151 !important;
   }
 
   .cv-contact-item {
@@ -262,10 +250,6 @@
     align-items: center !important;
     max-width: 100%;
     overflow-wrap: anywhere;
-  }
-
-  .cv-section {
-    margin-bottom: 1.15rem !important;
   }
 
   .cv-section-title {
@@ -283,7 +267,6 @@
     flex-direction: row !important;
     justify-content: space-between !important;
     align-items: baseline !important;
-    gap: 0.75rem !important;
     width: 100% !important;
   }
 
@@ -311,13 +294,11 @@
     list-style-type: disc !important;
     list-style-position: outside !important;
     padding-left: 1.25rem !important;
-    margin-top: 0.3rem !important;
   }
 
   .cv-bullets li {
     display: list-item !important;
     list-style-type: disc !important;
-    color: #374151 !important;
   }
 
   .cv-bullets li::marker {
