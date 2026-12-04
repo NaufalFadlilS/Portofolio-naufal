@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
-  <link rel="stylesheet" href="css/responsive.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/responsive.css?v=5" />
 </head>
 <body data-page="cv">
   <header class="site-header">
@@ -55,6 +55,9 @@
             Format dokumen A4 — pilih <strong>Save as PDF</strong> pada dialog cetak browser.
           </div>
           <div class="cv-toolbar-actions">
+            <a href="#" class="btn btn--secondary is-hidden" id="openCvTabBtn" target="_blank" rel="noopener noreferrer">
+              Buka di Tab Baru
+            </a>
             <button type="button" class="btn btn--primary" id="downloadCvBtn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -93,9 +96,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/data.js?v=2"></script>
-  <script src="js/supabase.js?v=2"></script>
-  <script src="js/main.js?v=2"></script>
-  <script src="js/cv.js?v=2"></script>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/supabase.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
+  <script src="js/cv.js?v=5"></script>
 </body>
 </html>

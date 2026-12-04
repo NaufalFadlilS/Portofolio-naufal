@@ -1,13 +1,9 @@
 /**
- * Digital CV Renderer & A4 PDF Print Controller
+ * Digital CV Renderer & PDF Controller
  * Shared by both public cv.html and admin/dashboard.html.
- * Renders all CV sections cleanly with A4 print support:
- * - Personal Information & Clickable Contact Links
- * - Profile Summary
- * - Education (with placeholder-safe fallback)
- * - Skills (grouped in 3 columns)
- * - Projects (with bulleted features, technologies, and GitHub/Demo links)
- * - Experience (hidden automatically when empty)
+ * Supports two modes configured from Admin Dashboard:
+ * 1. "pdf"  — Displays & downloads a manually uploaded/linked PDF CV.
+ * 2. "auto" — Auto-generates an A4 HTML/CSS CV from Supabase data with print-to-PDF.
  */
 
 (function () {
@@ -37,6 +33,51 @@
     const trimmed = url.trim();
     if (!trimmed || isPlaceholder(trimmed)) return false;
     return /^https?:\/\//i.test(trimmed);
+  }
+
+  function resolvePdfUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return "";
+    const trimmed = rawUrl.trim();
+    if (!trimmed || isPlaceholder(trimmed)) return "";
+    if (/^(https?:\/\/|blob:|data:|\/)/i.test(trimmed)) {
+      return trimmed;
+    }
+    const isAdminPage =
+      typeof document !== "undefined" &&
+      document.body &&
+      document.body.getAttribute("data-page") === "admin-dashboard";
+    if (isAdminPage && !trimmed.startsWith("../")) {
+      return `../${trimmed}`;
+    }
+    return trimmed;
+  }
+
+  async function downloadPdfFile(pdfUrl, fullName) {
+    if (!pdfUrl) return;
+    const cleanName =
+      fullName && !isPlaceholder(fullName)
+        ? fullName
+            .trim()
+            .replace(/[^a-zA-Z0-9\s-_]/g, "")
+            .replace(/\s+/g, "-")
+        : "Portfolio";
+    const filename = `CV-${cleanName || "Portfolio"}.pdf`;
+
+    try {
+      const response = await fetch(pdfUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+    } catch {
+      window.open(pdfUrl, "_blank", "noopener,noreferrer");
+    }
   }
 
   function normalizeExternalUrl(url, label) {
@@ -75,7 +116,6 @@
     const cleaned = rawList
       .filter((edu) => {
         if (!edu) return false;
-        // Skip untouched seed placeholder row if real education or real profile university exists
         if (
           isPlaceholder(edu.institution) &&
           (isPlaceholder(edu.period) || isPlaceholder(edu.location)) &&
@@ -217,7 +257,6 @@
     const profile = data.profile || {};
     const hasRealProfile = Boolean(profile.full_name && !isPlaceholder(profile.full_name));
 
-    // Profile Summary
     const summaryText =
       profile.cv_summary && (!hasRealProfile || !isPlaceholder(profile.cv_summary))
         ? profile.cv_summary
@@ -233,7 +272,6 @@
         </section>`
       : "";
 
-    // Education
     const resolvedEducation = resolveEducationList(data.education, profile, hasRealProfile);
     const educationHtml = resolvedEducation
       .map((edu) => {
@@ -258,7 +296,6 @@
         </section>`
       : "";
 
-    // Skills
     const groupedSkills = new Map();
     SKILL_CATEGORY_ORDER.forEach((cat) => groupedSkills.set(cat, []));
     (data.skills || []).forEach((item) => {
@@ -287,7 +324,6 @@
         </section>`
       : "";
 
-    // Projects
     const resolvedProjects = resolveProjectsList(data.projects, hasRealProfile);
     const projectsHtml = resolvedProjects
       .map((proj) => {
@@ -334,7 +370,6 @@
         </section>`
       : "";
 
-    // Experience (conditionally rendered: completely hidden when empty)
     const validExperiences = resolveExperiencesList(data.experiences);
     const experienceHtml = validExperiences
       .map(
@@ -374,26 +409,101 @@
     `;
   }
 
-  function initPrintButton() {
-    const btn = document.getElementById("downloadCvBtn");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
-      window.print();
-    });
+  /**
+   * Renders either Manual PDF Viewer or Auto-Generated A4 CV inside #cv-print-area.
+   * Returns { mode: "pdf" | "auto", pdfUrl: string }.
+   */
+  function renderCvArea(areaEl, data) {
+    if (!areaEl || !data) return { mode: "auto", pdfUrl: "" };
+    const profile = data.profile || {};
+    const pdfUrl = resolvePdfUrl(profile.cv_pdf_url);
+    const isPdfMode = profile.cv_mode === "pdf";
+
+    if (isPdfMode) {
+      if (pdfUrl) {
+        areaEl.innerHTML = `
+          <div class="cv-pdf-viewer">
+            <iframe
+              class="cv-pdf-frame"
+              src="${esc(pdfUrl)}#view=FitH"
+              title="Preview CV PDF"
+            ></iframe>
+            <div class="cv-pdf-fallback no-print">
+              <span>Jika pratinjau PDF tidak tampil pada browser Anda, buka atau unduh langsung file PDF.</span>
+              <a class="btn btn--secondary btn--sm" href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">
+                Buka PDF di Tab Baru
+              </a>
+            </div>
+          </div>
+        `;
+      } else {
+        areaEl.innerHTML = `
+          <div class="cv-pdf-empty">
+            File PDF CV belum diunggah. Silakan unggah file PDF Anda di Admin Dashboard &rarr; CV Management.
+          </div>
+        `;
+      }
+      return { mode: "pdf", pdfUrl };
+    }
+
+    areaEl.innerHTML = `<article class="cv-sheet" aria-label="Curriculum Vitae"></article>`;
+    const sheet = areaEl.querySelector(".cv-sheet");
+    renderCvDocument(sheet, data);
+    return { mode: "auto", pdfUrl: "" };
   }
 
   async function initCv() {
-    const container = document.getElementById("cvDocument");
-    if (!container) return;
+    const areaEl = document.getElementById("cv-print-area");
+    if (!areaEl) return;
 
-    initPrintButton();
     if (!window.PortfolioApp) return;
     const data = await window.PortfolioApp.getPortfolioData();
-    renderCvDocument(container, data);
+    const result = renderCvArea(areaEl, data);
+
+    const statusText = document.getElementById("cvStatusText");
+    const downloadBtn = document.getElementById("downloadCvBtn");
+    const openTabBtn = document.getElementById("openCvTabBtn");
+
+    if (result.mode === "pdf") {
+      if (result.pdfUrl) {
+        if (statusText) {
+          statusText.innerHTML =
+            "CV tersedia dalam format <strong>PDF</strong> — klik <strong>Download PDF</strong> atau buka langsung di tab baru.";
+        }
+        if (openTabBtn) {
+          openTabBtn.href = result.pdfUrl;
+          openTabBtn.classList.remove("is-hidden");
+        }
+        if (downloadBtn) {
+          downloadBtn.disabled = false;
+          downloadBtn.addEventListener("click", () => {
+            downloadPdfFile(result.pdfUrl, data.profile && data.profile.full_name);
+          });
+        }
+      } else {
+        if (statusText) {
+          statusText.textContent = "File PDF CV belum tersedia.";
+        }
+        if (openTabBtn) openTabBtn.classList.add("is-hidden");
+        if (downloadBtn) downloadBtn.disabled = true;
+      }
+      return;
+    }
+
+    if (openTabBtn) openTabBtn.classList.add("is-hidden");
+    if (downloadBtn) {
+      downloadBtn.disabled = false;
+      downloadBtn.addEventListener("click", () => {
+        window.print();
+      });
+    }
   }
 
   window.CVRenderer = {
     renderCvDocument,
+    renderCvArea,
+    resolvePdfUrl,
+    downloadPdfFile,
     isPlaceholder,
     resolveEducationList
   };

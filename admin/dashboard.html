@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/style.css?v=4" />
-  <link rel="stylesheet" href="../css/responsive.css?v=4" />
-  <link rel="stylesheet" href="../css/admin.css?v=4" />
+  <link rel="stylesheet" href="../css/style.css?v=5" />
+  <link rel="stylesheet" href="../css/responsive.css?v=5" />
+  <link rel="stylesheet" href="../css/admin.css?v=5" />
 </head>
 <body data-page="admin-dashboard">
   <!-- Auth Loading Gate (hidden once authenticated) -->
@@ -411,12 +411,12 @@
         </section>
 
         <!-- ================================================================
-             6. CV MANAGEMENT (Live Preview + Quick Update + PDF Download)
+             6. CV MANAGEMENT (Manual PDF Upload & Auto CV Preview)
              ================================================================ -->
         <section class="admin-panel" id="panel-cv">
           <div class="admin-card no-print">
             <div class="admin-card-header">
-              <h2 class="admin-card-title">Pengelolaan &amp; Ekspor CV</h2>
+              <h2 class="admin-card-title">Pengelolaan &amp; Sumber CV</h2>
               <div class="form-actions" style="margin-top: 0;">
                 <a href="../cv.html" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">
                   Buka Halaman CV Publik
@@ -426,14 +426,51 @@
                 </button>
               </div>
             </div>
-            <p class="form-hint" style="font-size: 0.88rem; color: var(--text-secondary);">
-              Preview di bawah ini selalu sinkron dengan data terbaru dari Profile, Education, Skills, Projects, dan Experience yang tersimpan di Supabase.
-            </p>
+
+            <form class="form-stack" id="cvSettingsForm">
+              <div class="form-group">
+                <span class="form-label">Pilih Sumber CV yang Ditampilkan di Halaman Publik</span>
+                <div class="cv-mode-options" id="cvModeOptions">
+                  <label class="cv-mode-card">
+                    <input type="radio" name="cv_mode" value="pdf" />
+                    <span>
+                      <span class="cv-mode-title">PDF Manual (Upload / Link Sendiri)</span>
+                      <span class="cv-mode-desc">Unggah file PDF CV buatan Anda sendiri (ATS/Canva/Word/LaTeX) atau masukkan link PDF.</span>
+                    </span>
+                  </label>
+                  <label class="cv-mode-card is-selected">
+                    <input type="radio" name="cv_mode" value="auto" checked />
+                    <span>
+                      <span class="cv-mode-title">Generate Otomatis dari Data</span>
+                      <span class="cv-mode-desc">Buat CV otomatis dari data Profile, Education, Skills, Projects, dan Experience.</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-grid" id="cvPdfFields">
+                <div class="form-group">
+                  <label class="form-label" for="cv_pdf_file">Upload File CV (PDF)</label>
+                  <input class="form-input" type="file" id="cv_pdf_file" accept="application/pdf,.pdf" />
+                  <span class="form-hint">Format .pdf — maksimal 10 MB (disimpan ke Supabase Storage).</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cv_pdf_url">Atau URL / Path File PDF</label>
+                  <input class="form-input" id="cv_pdf_url" name="cv_pdf_url" placeholder="https://... atau assets/cv/cv.pdf" />
+                  <span class="form-hint">Otomatis terisi setelah upload, atau isi manual jika PDF sudah ada di repo/cloud.</span>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn--primary" id="saveCvSettingsBtn">Simpan Pengaturan CV</button>
+                <button type="button" class="btn btn--danger is-hidden" id="clearCvPdfBtn">Hapus File PDF</button>
+              </div>
+            </form>
           </div>
 
           <div class="admin-card cv-preview-card">
             <div class="admin-card-header no-print">
-              <h2 class="admin-card-title">Live Preview CV (Format A4)</h2>
+              <h2 class="admin-card-title" id="adminCvPreviewTitle">Live Preview CV</h2>
             </div>
             <div id="cv-print-area">
               <article class="cv-sheet" id="adminCvPreview" aria-label="Preview CV Admin"></article>
@@ -447,10 +484,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/data.js?v=2"></script>
-  <script src="../js/supabase.js?v=2"></script>
-  <script src="../js/auth.js?v=2"></script>
-  <script src="../js/cv.js?v=2"></script>
-  <script src="../js/admin.js?v=2"></script>
+  <script src="../js/data.js?v=5"></script>
+  <script src="../js/supabase.js?v=5"></script>
+  <script src="../js/auth.js?v=5"></script>
+  <script src="../js/cv.js?v=5"></script>
+  <script src="../js/admin.js?v=5"></script>
 </body>
 </html>

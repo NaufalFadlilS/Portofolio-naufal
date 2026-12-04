@@ -27,6 +27,10 @@ window.PORTFOLIO_DEFAULT_DATA = {
       "Melalui program magang Frontend Developer Intern, saya ingin belajar langsung dari tim engineering profesional, memahami alur kerja pengembangan aplikasi di dunia industri, serta ikut berkontribusi membangun produk digital yang bermanfaat.",
     cv_summary:
       "Mahasiswa Informatika di [Nama Universitas] dengan minat utama pada Frontend Development. Terbiasa membangun antarmuka web responsif menggunakan HTML, CSS, dan JavaScript, serta memahami dasar PHP dan MySQL. Sedang mencari kesempatan magang sebagai Frontend Developer Intern untuk mengasah kemampuan teknis dan berkontribusi dalam tim pengembangan perangkat lunak.",
+    // Mode CV: "auto" (generate dari data) atau "pdf" (tampilkan file PDF manual Anda)
+    cv_mode: "auto",
+    // Isi dengan path lokal (mis. "assets/cv/cv.pdf") atau URL PDF jika memakai mode manual
+    cv_pdf_url: "",
     location: "[Kota, Indonesia]",
     email: "[email.anda@example.com]",
     phone: "[+62 8xx-xxxx-xxxx]",

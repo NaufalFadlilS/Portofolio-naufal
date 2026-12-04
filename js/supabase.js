@@ -220,6 +220,80 @@
     return data.publicUrl;
   }
 
+  /**
+   * Mengunggah file CV PDF manual ke Supabase Storage bucket `cv-files`.
+   * Mengembalikan public URL PDF untuk disimpan ke kolom profiles.cv_pdf_url.
+   */
+  async function uploadCvPdf(file) {
+    const sb = requireClient();
+    if (!file) throw new Error("File PDF tidak ditemukan.");
+
+    const isPdfType = file.type === "application/pdf";
+    const isPdfExt = /\.pdf$/i.test(file.name || "");
+    if (!isPdfType && !isPdfExt) {
+      throw new Error("Format file CV harus berupa PDF (.pdf).");
+    }
+
+    const maxBytes = 10 * 1024 * 1024; // 10 MB
+    if (file.size > maxBytes) {
+      throw new Error("Ukuran file PDF maksimal 10 MB.");
+    }
+
+    const baseName = (file.name || "cv")
+      .replace(/\.pdf$/i, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "cv";
+
+    const filePath = `cv/${baseName}-${Date.now()}.pdf`;
+
+    const { error: uploadError } = await sb.storage
+      .from("cv-files")
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        contentType: "application/pdf",
+        upsert: false
+      });
+
+    if (uploadError) {
+      if (/bucket/i.test(uploadError.message || "")) {
+        throw new Error(
+          "Bucket Storage 'cv-files' belum tersedia. Jalankan supabase/migration_cv_pdf.sql di SQL Editor Supabase terlebih dahulu."
+        );
+      }
+      throw uploadError;
+    }
+
+    const { data } = sb.storage.from("cv-files").getPublicUrl(filePath);
+    return data.publicUrl;
+  }
+
+  async function saveCvSettings(settings) {
+    const sb = requireClient();
+    const payload = {
+      cv_mode: settings.cv_mode === "pdf" ? "pdf" : "auto",
+      cv_pdf_url: (settings.cv_pdf_url || "").trim()
+    };
+
+    const { data, error } = await sb
+      .from("profiles")
+      .upsert({ id: 1, ...payload }, { onConflict: "id" })
+      .select()
+      .single();
+
+    if (error) {
+      if (error.code === "42703" || /cv_mode|cv_pdf_url/i.test(error.message || "")) {
+        throw new Error(
+          "Kolom cv_mode/cv_pdf_url belum ada di tabel profiles. Jalankan supabase/migration_cv_pdf.sql di SQL Editor Supabase terlebih dahulu."
+        );
+      }
+      throw error;
+    }
+
+    return data;
+  }
+
   window.SupabasePortfolio = {
     isConfigured,
     getClient,
@@ -231,6 +305,8 @@
     upsertProfile,
     saveRow,
     deleteRow,
-    uploadProjectImage
+    uploadProjectImage,
+    uploadCvPdf,
+    saveCvSettings
   };
 })();

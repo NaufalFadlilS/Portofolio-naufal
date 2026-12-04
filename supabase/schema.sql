@@ -69,6 +69,8 @@ create table if not exists public.profiles (
   about_interest text not null default '',
   about_goal text not null default '',
   cv_summary text not null default '',
+  cv_mode text not null default 'auto',
+  cv_pdf_url text not null default '',
   location text not null default '[Kota, Indonesia]',
   email text not null default '[email.anda@example.com]',
   phone text not null default '',
@@ -352,6 +354,38 @@ create policy "Admins can delete project images"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'project-images' and public.is_admin());
+
+-- ============================================================================
+-- 9B. SUPABASE STORAGE BUCKET UNTUK FILE CV PDF MANUAL
+-- ============================================================================
+insert into storage.buckets (id, name, public)
+values ('cv-files', 'cv-files', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public can view cv files" on storage.objects;
+create policy "Public can view cv files"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'cv-files');
+
+drop policy if exists "Admins can upload cv files" on storage.objects;
+create policy "Admins can upload cv files"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'cv-files' and public.is_admin());
+
+drop policy if exists "Admins can update cv files" on storage.objects;
+create policy "Admins can update cv files"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'cv-files' and public.is_admin())
+  with check (bucket_id = 'cv-files' and public.is_admin());
+
+drop policy if exists "Admins can delete cv files" on storage.objects;
+create policy "Admins can delete cv files"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'cv-files' and public.is_admin());
 
 -- ============================================================================
 -- 10. DATA AWAL (PLACEHOLDER — AMAN UNTUK DIGANTI LEWAT ADMIN DASHBOARD)

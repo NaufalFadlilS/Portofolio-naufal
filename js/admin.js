@@ -94,6 +94,7 @@
     state = remote;
 
     populateProfileForm(state.profile);
+    populateCvSettingsForm(state.profile);
     renderEducationList();
     renderSkillsList();
     renderProjectsList();
@@ -664,13 +665,173 @@
   }
 
   /* --------------------------------------------------------------------------
-     6. CV Management (Live A4 Preview & PDF Download)
+     6. CV Management (Manual PDF Upload & Auto A4 Preview)
      -------------------------------------------------------------------------- */
 
-  function renderAdminCvPreview() {
-    const container = document.getElementById("adminCvPreview");
-    if (!container || !window.CVRenderer) return;
-    window.CVRenderer.renderCvDocument(container, state);
+  function syncCvModeUi(mode, pdfUrl) {
+    const isPdf = mode === "pdf";
+    const pdfFields = document.getElementById("cvPdfFields");
+    const clearBtn = document.getElementById("clearCvPdfBtn");
+    const printBtn = document.getElementById("adminPrintCvBtn");
+    const previewTitle = document.getElementById("adminCvPreviewTitle");
+
+    document.querySelectorAll(".cv-mode-card").forEach((card) => {
+      const radio = card.querySelector('input[name="cv_mode"]');
+      card.classList.toggle("is-selected", Boolean(radio && radio.checked));
+    });
+
+    if (pdfFields) {
+      pdfFields.classList.toggle("is-hidden", !isPdf);
+    }
+
+    if (clearBtn) {
+      clearBtn.classList.toggle("is-hidden", !isPdf || !pdfUrl);
+    }
+
+    if (printBtn) {
+      printBtn.textContent = isPdf ? "Download PDF" : "Download CV PDF (A4)";
+      printBtn.disabled = isPdf && !pdfUrl;
+    }
+
+    if (previewTitle) {
+      previewTitle.textContent = isPdf
+        ? "Live Preview CV (PDF Manual)"
+        : "Live Preview CV (Format A4)";
+    }
+  }
+
+  function populateCvSettingsForm(profile) {
+    const form = document.getElementById("cvSettingsForm");
+    if (!form || !profile) return;
+
+    const mode = profile.cv_mode === "pdf" ? "pdf" : "auto";
+    const pdfUrl = (profile.cv_pdf_url || "").trim();
+
+    form.querySelectorAll('input[name="cv_mode"]').forEach((radio) => {
+      radio.checked = radio.value === mode;
+    });
+
+    if (form.cv_pdf_url) {
+      form.cv_pdf_url.value = pdfUrl;
+    }
+
+    const fileInput = document.getElementById("cv_pdf_file");
+    if (fileInput) fileInput.value = "";
+
+    syncCvModeUi(mode, pdfUrl);
+  }
+
+  function renderAdminCvPreview(overrideProfile) {
+    const areaEl = document.getElementById("cv-print-area");
+    if (!areaEl || !window.CVRenderer) return;
+    const data = overrideProfile
+      ? { ...state, profile: { ...state.profile, ...overrideProfile } }
+      : state;
+    window.CVRenderer.renderCvArea(areaEl, data);
+  }
+
+  function initCvSettingsForm() {
+    const form = document.getElementById("cvSettingsForm");
+    const fileInput = document.getElementById("cv_pdf_file");
+    const urlInput = document.getElementById("cv_pdf_url");
+    const clearBtn = document.getElementById("clearCvPdfBtn");
+    const saveBtn = document.getElementById("saveCvSettingsBtn");
+    if (!form) return;
+
+    const getSelectedMode = () => {
+      const checked = form.querySelector('input[name="cv_mode"]:checked');
+      return checked ? checked.value : "auto";
+    };
+
+    form.querySelectorAll('input[name="cv_mode"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const mode = getSelectedMode();
+        const url = urlInput ? urlInput.value.trim() : "";
+        syncCvModeUi(mode, url);
+        renderAdminCvPreview({ cv_mode: mode, cv_pdf_url: url });
+      });
+    });
+
+    if (urlInput) {
+      urlInput.addEventListener("input", () => {
+        const mode = getSelectedMode();
+        const url = urlInput.value.trim();
+        syncCvModeUi(mode, url);
+        renderAdminCvPreview({ cv_mode: mode, cv_pdf_url: url });
+      });
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const pdfRadio = form.querySelector('input[name="cv_mode"][value="pdf"]');
+        if (pdfRadio) pdfRadio.checked = true;
+        const previewBlobUrl = URL.createObjectURL(file);
+        syncCvModeUi("pdf", previewBlobUrl);
+        renderAdminCvPreview({ cv_mode: "pdf", cv_pdf_url: previewBlobUrl });
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", async () => {
+        if (!window.confirm("Hapus file PDF CV dari pengaturan aktif?")) return;
+        clearBtn.disabled = true;
+        try {
+          if (fileInput) fileInput.value = "";
+          if (urlInput) urlInput.value = "";
+          await window.SupabasePortfolio.saveCvSettings({
+            cv_mode: getSelectedMode(),
+            cv_pdf_url: ""
+          });
+          await loadAllData();
+          showToast("File PDF CV dihapus dari pengaturan.");
+        } catch (err) {
+          showToast(`Gagal menghapus PDF: ${err.message}`);
+        } finally {
+          clearBtn.disabled = false;
+        }
+      });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Menyimpan...";
+      }
+
+      try {
+        const mode = getSelectedMode();
+        let pdfUrl = urlInput ? urlInput.value.trim() : "";
+        const file = fileInput && fileInput.files && fileInput.files[0];
+
+        if (mode === "pdf" && file) {
+          if (saveBtn) saveBtn.textContent = "Mengunggah PDF...";
+          pdfUrl = await window.SupabasePortfolio.uploadCvPdf(file);
+        }
+
+        if (mode === "pdf" && !pdfUrl) {
+          showToast("Silakan pilih file PDF atau isi URL/path PDF terlebih dahulu.");
+          return;
+        }
+
+        await window.SupabasePortfolio.saveCvSettings({
+          cv_mode: mode,
+          cv_pdf_url: pdfUrl
+        });
+
+        await loadAllData();
+        showToast("Pengaturan CV berhasil disimpan.");
+      } catch (err) {
+        showToast(`Gagal menyimpan pengaturan CV: ${err.message}`);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Simpan Pengaturan CV";
+        }
+      }
+    });
   }
 
   /* ==========================================================================
@@ -695,6 +856,7 @@
     initSkillForm();
     initProjectForm();
     initExperienceForm();
+    initCvSettingsForm();
 
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn) logoutBtn.addEventListener("click", window.AdminAuth.handleLogout);
@@ -714,7 +876,15 @@
     const printBtn = document.getElementById("adminPrintCvBtn");
     if (printBtn) {
       printBtn.addEventListener("click", () => {
-        window.print();
+        const mode = state.profile && state.profile.cv_mode;
+        const pdfUrl =
+          window.CVRenderer &&
+          window.CVRenderer.resolvePdfUrl(state.profile && state.profile.cv_pdf_url);
+        if (mode === "pdf" && pdfUrl) {
+          window.CVRenderer.downloadPdfFile(pdfUrl, state.profile && state.profile.full_name);
+        } else {
+          window.print();
+        }
       });
     }
 
