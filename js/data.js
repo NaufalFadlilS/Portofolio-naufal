@@ -15,6 +15,7 @@ window.PORTFOLIO_DEFAULT_DATA = {
     short_name: "[Nama Panggilan]",
     role: "Frontend Developer Intern",
     main_interest: "",
+    avatar_url: "",
     headline: "Building simple interfaces into meaningful digital experiences.",
     hero_summary:
       "Mahasiswa Informatika yang fokus mempelajari dan membangun antarmuka web yang bersih, responsif, dan nyaman digunakan.",

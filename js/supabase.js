@@ -154,10 +154,17 @@
       .single();
 
     if (error) {
-      if (error.code === "42703" && /main_interest/i.test(error.message || "")) {
+      if (error.code === "42703" && /main_interest|avatar_url/i.test(error.message || "")) {
         const fallbackPayload = { ...payload };
-        const hadCustomInterest = Boolean((fallbackPayload.main_interest || "").trim());
-        delete fallbackPayload.main_interest;
+        const missing = [];
+        if (/main_interest/i.test(error.message || "")) {
+          if ((fallbackPayload.main_interest || "").trim()) missing.push("main_interest");
+          delete fallbackPayload.main_interest;
+        }
+        if (/avatar_url/i.test(error.message || "")) {
+          if ((fallbackPayload.avatar_url || "").trim()) missing.push("avatar_url");
+          delete fallbackPayload.avatar_url;
+        }
 
         const retry = await sb
           .from("profiles")
@@ -165,8 +172,22 @@
           .select()
           .single();
 
-        if (retry.error) throw retry.error;
-        return { ...retry.data, _missingMainInterestColumn: hadCustomInterest };
+        if (retry.error) {
+          if (retry.error.code === "42703" && /main_interest|avatar_url/i.test(retry.error.message || "")) {
+            const safePayload = { ...fallbackPayload };
+            delete safePayload.main_interest;
+            delete safePayload.avatar_url;
+            const secondRetry = await sb
+              .from("profiles")
+              .upsert({ id: 1, ...safePayload }, { onConflict: "id" })
+              .select()
+              .single();
+            if (secondRetry.error) throw secondRetry.error;
+            return { ...secondRetry.data, _missingColumns: ["main_interest", "avatar_url"] };
+          }
+          throw retry.error;
+        }
+        return { ...retry.data, _missingColumns: missing };
       }
       throw error;
     }
@@ -235,6 +256,45 @@
     if (uploadError) throw uploadError;
 
     const { data } = sb.storage.from("project-images").getPublicUrl(filePath);
+    return data.publicUrl;
+  }
+
+  /**
+   * Mengunggah foto profil ke Supabase Storage bucket `profile-images`
+   * (fallback ke `project-images` jika bucket `profile-images` belum dibuat).
+   */
+  async function uploadProfileImage(file) {
+    const sb = requireClient();
+    if (!file) throw new Error("File foto profil tidak ditemukan.");
+
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error("Format foto profil harus PNG, JPG, WebP, atau SVG.");
+    }
+
+    const maxBytes = 3 * 1024 * 1024; // 3 MB
+    if (file.size > maxBytes) {
+      throw new Error("Ukuran foto profil maksimal 3 MB.");
+    }
+
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const filePath = `avatars/avatar-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+    let bucket = "profile-images";
+    let uploadRes = await sb.storage
+      .from(bucket)
+      .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+    if (uploadRes.error && /bucket/i.test(uploadRes.error.message || "")) {
+      bucket = "project-images";
+      uploadRes = await sb.storage
+        .from(bucket)
+        .upload(filePath, file, { cacheControl: "3600", upsert: false });
+    }
+
+    if (uploadRes.error) throw uploadRes.error;
+
+    const { data } = sb.storage.from(bucket).getPublicUrl(filePath);
     return data.publicUrl;
   }
 
@@ -324,6 +384,7 @@
     saveRow,
     deleteRow,
     uploadProjectImage,
+    uploadProfileImage,
     uploadCvPdf,
     saveCvSettings
   };

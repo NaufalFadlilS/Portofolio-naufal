@@ -18,6 +18,15 @@
     gap: 2rem;
   }
 
+  .hero-layout.has-avatar {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 2rem;
+  }
+
+  .hero-avatar-wrap {
+    width: 210px;
+  }
+
   .cta-band {
     flex-direction: column;
     align-items: flex-start;
@@ -67,6 +76,20 @@
   /* Hero */
   .hero {
     padding: 3.5rem 0 3.25rem;
+  }
+
+  .hero-layout.has-avatar {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .hero-avatar-wrap {
+    order: -1;
+    width: 150px;
+  }
+
+  .about-avatar-card {
+    max-width: 180px;
   }
 
   .hero-meta {

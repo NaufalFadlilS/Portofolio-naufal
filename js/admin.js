@@ -106,6 +106,23 @@
      1. Profile
      -------------------------------------------------------------------------- */
 
+  function updateAvatarPreview(url) {
+    const wrap = document.getElementById("profAvatarPreviewWrap");
+    const img = document.getElementById("profAvatarPreview");
+    if (!wrap || !img) return;
+    if (url) {
+      const resolved =
+        url.startsWith("http") || url.startsWith("blob:") || url.startsWith("../") || url.startsWith("/")
+          ? url
+          : `../${url}`;
+      img.src = resolved;
+      wrap.classList.remove("is-hidden");
+    } else {
+      img.src = "";
+      wrap.classList.add("is-hidden");
+    }
+  }
+
   function populateProfileForm(profile) {
     const form = document.getElementById("profileForm");
     if (!form || !profile) return;
@@ -115,6 +132,7 @@
       "short_name",
       "role",
       "main_interest",
+      "avatar_url",
       "location",
       "headline",
       "hero_summary",
@@ -143,23 +161,64 @@
     if (form.elements.availability_active) {
       form.elements.availability_active.checked = profile.availability_active !== false;
     }
+
+    const avatarFileInput = document.getElementById("prof_avatar_file");
+    if (avatarFileInput) avatarFileInput.value = "";
+    updateAvatarPreview((profile.avatar_url || "").trim());
   }
 
   function initProfileForm() {
     const form = document.getElementById("profileForm");
     if (!form) return;
 
+    const avatarFileInput = document.getElementById("prof_avatar_file");
+    const avatarUrlInput = document.getElementById("prof_avatar_url");
+    const clearAvatarBtn = document.getElementById("clearAvatarBtn");
+
+    if (avatarFileInput) {
+      avatarFileInput.addEventListener("change", () => {
+        const file = avatarFileInput.files && avatarFileInput.files[0];
+        if (file) {
+          updateAvatarPreview(URL.createObjectURL(file));
+        }
+      });
+    }
+
+    if (avatarUrlInput) {
+      avatarUrlInput.addEventListener("input", () => {
+        updateAvatarPreview(avatarUrlInput.value.trim());
+      });
+    }
+
+    if (clearAvatarBtn) {
+      clearAvatarBtn.addEventListener("click", () => {
+        if (avatarFileInput) avatarFileInput.value = "";
+        if (avatarUrlInput) avatarUrlInput.value = "";
+        updateAvatarPreview("");
+      });
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const submitBtn = form.querySelector('button[type="submit"]');
+      const submitBtn = document.getElementById("profSubmitBtn") || form.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
       submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
 
       try {
+        let avatarUrl = form.avatar_url ? form.avatar_url.value.trim() : "";
+        const avatarFile = avatarFileInput && avatarFileInput.files && avatarFileInput.files[0];
+        if (avatarFile) {
+          submitBtn.textContent = "Mengunggah foto...";
+          avatarUrl = await window.SupabasePortfolio.uploadProfileImage(avatarFile);
+        }
+
         const payload = {
           full_name: form.full_name.value.trim(),
           short_name: form.short_name.value.trim(),
           role: form.role.value.trim(),
           main_interest: form.main_interest ? form.main_interest.value.trim() : "",
+          avatar_url: avatarUrl,
           location: form.location.value.trim(),
           headline: form.headline.value.trim(),
           hero_summary: form.hero_summary.value.trim(),
@@ -182,8 +241,8 @@
 
         const result = await window.SupabasePortfolio.upsertProfile(payload);
         await loadAllData();
-        if (result && result._missingMainInterestColumn) {
-          showToast("Profil disimpan, namun kolom main_interest belum ada di Supabase. Jalankan migration_cv_pdf.sql.");
+        if (result && Array.isArray(result._missingColumns) && result._missingColumns.length > 0) {
+          showToast(`Profil disimpan, namun kolom (${result._missingColumns.join(", ")}) belum ada di Supabase. Jalankan migration_cv_pdf.sql.`);
         } else {
           showToast("Profil berhasil diperbarui.");
         }
@@ -191,6 +250,7 @@
         showToast(`Gagal menyimpan profil: ${err.message}`);
       } finally {
         submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
       }
     });
   }

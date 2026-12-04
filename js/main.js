@@ -111,6 +111,48 @@
     if (badge && profile.availability_active === false) {
       badge.style.display = "none";
     }
+
+    renderProfileAvatar(profile);
+  }
+
+  function renderProfileAvatar(profile) {
+    const rawUrl = (profile && profile.avatar_url ? String(profile.avatar_url) : "").trim();
+    const isValid = Boolean(rawUrl && !/\[[^\]]+\]/.test(rawUrl));
+    const altText =
+      profile && profile.full_name && !/\[[^\]]+\]/.test(profile.full_name)
+        ? `Foto ${profile.full_name}`
+        : "Foto Profil";
+
+    const heroLayout = document.getElementById("heroLayout");
+    const heroWrap = document.getElementById("heroAvatarWrap");
+    const heroImg = document.getElementById("heroAvatarImg");
+    const aboutWrap = document.getElementById("aboutAvatarWrap");
+    const aboutImg = document.getElementById("aboutAvatarImg");
+
+    const applyAvatar = (wrap, img, onFail) => {
+      if (!wrap || !img) return;
+      if (!isValid) {
+        wrap.classList.add("is-hidden");
+        img.removeAttribute("src");
+        if (onFail) onFail();
+        return;
+      }
+      img.alt = altText;
+      img.onerror = () => {
+        wrap.classList.add("is-hidden");
+        if (onFail) onFail();
+      };
+      img.src = rawUrl;
+      wrap.classList.remove("is-hidden");
+    };
+
+    if (heroLayout) {
+      heroLayout.classList.toggle("has-avatar", isValid);
+    }
+    applyAvatar(heroWrap, heroImg, () => {
+      if (heroLayout) heroLayout.classList.remove("has-avatar");
+    });
+    applyAvatar(aboutWrap, aboutImg);
   }
 
   function renderSkills(skills) {

@@ -12,8 +12,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
-  <link rel="stylesheet" href="css/responsive.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/responsive.css?v=7" />
 </head>
 
 <body data-page="home">
@@ -49,7 +49,8 @@
     <!-- Hero Section -->
     <section class="hero">
       <div class="container">
-        <div class="hero-inner">
+        <div class="hero-layout" id="heroLayout">
+          <div class="hero-inner">
           <div class="availability-badge" id="availabilityBadge">
             <span class="availability-dot" aria-hidden="true"></span>
             <span data-bind="availability_status">Tersedia untuk Magang — Frontend Developer Intern</span>
@@ -98,6 +99,11 @@
               <span class="hero-meta-label">Domisili</span>
               <span class="hero-meta-value" data-bind="location">[Kota, Indonesia]</span>
             </div>
+          </div>
+          </div>
+
+          <div class="hero-avatar-wrap is-hidden" id="heroAvatarWrap">
+            <img class="hero-avatar-img" id="heroAvatarImg" src="" alt="Foto Profil" />
           </div>
         </div>
       </div>
@@ -258,9 +264,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/data.js?v=6"></script>
-  <script src="js/supabase.js?v=6"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/supabase.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 
 </html>

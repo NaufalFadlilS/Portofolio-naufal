@@ -62,6 +62,7 @@ create table if not exists public.profiles (
   short_name text not null default '[Nama Panggilan]',
   role text not null default 'Frontend Developer Intern',
   main_interest text not null default '',
+  avatar_url text not null default '',
   headline text not null default 'Building simple interfaces into meaningful digital experiences.',
   hero_summary text not null default '',
   availability_status text not null default 'Tersedia untuk Magang — Frontend Developer Intern',
@@ -387,6 +388,38 @@ create policy "Admins can delete cv files"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'cv-files' and public.is_admin());
+
+-- ============================================================================
+-- 9C. SUPABASE STORAGE BUCKET UNTUK FOTO PROFIL
+-- ============================================================================
+insert into storage.buckets (id, name, public)
+values ('profile-images', 'profile-images', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public can view profile images" on storage.objects;
+create policy "Public can view profile images"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'profile-images');
+
+drop policy if exists "Admins can upload profile images" on storage.objects;
+create policy "Admins can upload profile images"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'profile-images' and public.is_admin());
+
+drop policy if exists "Admins can update profile images" on storage.objects;
+create policy "Admins can update profile images"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'profile-images' and public.is_admin())
+  with check (bucket_id = 'profile-images' and public.is_admin());
+
+drop policy if exists "Admins can delete profile images" on storage.objects;
+create policy "Admins can delete profile images"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'profile-images' and public.is_admin());
 
 -- ============================================================================
 -- 10. DATA AWAL (PLACEHOLDER — AMAN UNTUK DIGANTI LEWAT ADMIN DASHBOARD)
