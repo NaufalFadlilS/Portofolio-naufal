@@ -12,8 +12,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/responsive.css?v=6" />
 </head>
 
 <body data-page="home">
@@ -124,6 +124,7 @@
         <div class="about-grid">
           <div class="about-story">
             <p data-bind="about_intro"></p>
+            <p data-bind="about_interest"></p>
             <p data-bind="about_goal"></p>
           </div>
           <div class="surface-card">
@@ -140,7 +141,7 @@
               </div>
               <div class="fact-item">
                 <span class="fact-label">Minat Utama</span>
-                <span class="fact-value">Frontend Web Development</span>
+                <span class="fact-value" data-bind="main_interest">Frontend Developer Intern</span>
               </div>
             </div>
           </div>
@@ -194,6 +195,30 @@
       </div>
     </section>
 
+    <!-- Experience (Auto-shown when entries exist) -->
+    <section class="section is-hidden" id="experienceSection">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Experience</span>
+            <h2 class="section-title">Pengalaman</h2>
+          </div>
+          <a href="about.html#experienceSection" class="section-link">
+            Lihat Detail
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div class="timeline" id="experienceContainer">
+          <!-- Rendered dynamically by js/main.js -->
+        </div>
+      </div>
+    </section>
+
     <!-- Contact CTA -->
     <section class="section">
       <div class="container">
@@ -233,9 +258,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/data.js"></script>
-  <script src="js/supabase.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/supabase.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 
 </html>

@@ -61,6 +61,7 @@ create table if not exists public.profiles (
   full_name text not null default '[Nama Lengkap Anda]',
   short_name text not null default '[Nama Panggilan]',
   role text not null default 'Frontend Developer Intern',
+  main_interest text not null default '',
   headline text not null default 'Building simple interfaces into meaningful digital experiences.',
   hero_summary text not null default '',
   availability_status text not null default 'Tersedia untuk Magang — Frontend Developer Intern',

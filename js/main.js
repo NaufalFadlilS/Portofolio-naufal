@@ -97,7 +97,12 @@
     if (!profile) return;
     document.querySelectorAll("[data-bind]").forEach((el) => {
       const key = el.getAttribute("data-bind");
-      if (key && Object.prototype.hasOwnProperty.call(profile, key)) {
+      if (!key) return;
+      if (key === "main_interest") {
+        el.textContent = (profile.main_interest || "").trim() || profile.role || "";
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(profile, key)) {
         el.textContent = profile[key] || "";
       }
     });
@@ -274,6 +279,42 @@
       .join("");
   }
 
+  function renderExperiences(experiences) {
+    const section = document.getElementById("experienceSection");
+    const container = document.getElementById("experienceContainer");
+    if (!container) return;
+
+    const isPh = (v) => typeof v === "string" && /\[[^\]]+\]/.test(v);
+    const list = (Array.isArray(experiences) ? experiences : []).filter((exp) => {
+      if (!exp) return false;
+      if (exp.is_placeholder === true) return false;
+      if (!exp.role || isPh(exp.role)) return false;
+      if (exp.organization && isPh(exp.organization)) return false;
+      return true;
+    });
+
+    if (list.length === 0) {
+      if (section) section.classList.add("is-hidden");
+      container.innerHTML = "";
+      return;
+    }
+
+    if (section) section.classList.remove("is-hidden");
+    container.innerHTML = list
+      .map(
+        (exp) => `
+        <article class="timeline-card">
+          <div class="timeline-top">
+            <h3 class="timeline-title">${escapeHtml(exp.role)}</h3>
+            ${exp.period ? `<span class="timeline-period">${escapeHtml(exp.period)}</span>` : ""}
+          </div>
+          ${exp.organization ? `<div class="timeline-org">${escapeHtml(exp.organization)}</div>` : ""}
+          ${exp.description ? `<p class="timeline-desc">${escapeHtml(exp.description)}</p>` : ""}
+        </article>`
+      )
+      .join("");
+  }
+
   function renderContact(profile) {
     const container = document.getElementById("contactGrid");
     if (!container || !profile) return;
@@ -349,6 +390,7 @@
     renderSkills(data.skills);
     renderProjects(data.projects);
     renderEducation(data.education, data.profile);
+    renderExperiences(data.experiences);
     renderContact(data.profile);
   }
 

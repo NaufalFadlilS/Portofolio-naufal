@@ -6,7 +6,8 @@
 
 alter table public.profiles
   add column if not exists cv_mode text not null default 'auto',
-  add column if not exists cv_pdf_url text not null default '';
+  add column if not exists cv_pdf_url text not null default '',
+  add column if not exists main_interest text not null default '';
 
 insert into storage.buckets (id, name, public)
 values ('cv-files', 'cv-files', true)

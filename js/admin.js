@@ -114,6 +114,7 @@
       "full_name",
       "short_name",
       "role",
+      "main_interest",
       "location",
       "headline",
       "hero_summary",
@@ -158,6 +159,7 @@
           full_name: form.full_name.value.trim(),
           short_name: form.short_name.value.trim(),
           role: form.role.value.trim(),
+          main_interest: form.main_interest ? form.main_interest.value.trim() : "",
           location: form.location.value.trim(),
           headline: form.headline.value.trim(),
           hero_summary: form.hero_summary.value.trim(),
@@ -178,9 +180,13 @@
           linkedin_label: form.linkedin_label.value.trim()
         };
 
-        await window.SupabasePortfolio.upsertProfile(payload);
+        const result = await window.SupabasePortfolio.upsertProfile(payload);
         await loadAllData();
-        showToast("Profil berhasil diperbarui.");
+        if (result && result._missingMainInterestColumn) {
+          showToast("Profil disimpan, namun kolom main_interest belum ada di Supabase. Jalankan migration_cv_pdf.sql.");
+        } else {
+          showToast("Profil berhasil diperbarui.");
+        }
       } catch (err) {
         showToast(`Gagal menyimpan profil: ${err.message}`);
       } finally {

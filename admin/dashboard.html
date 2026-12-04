@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/style.css?v=5" />
-  <link rel="stylesheet" href="../css/responsive.css?v=5" />
-  <link rel="stylesheet" href="../css/admin.css?v=5" />
+  <link rel="stylesheet" href="../css/style.css?v=6" />
+  <link rel="stylesheet" href="../css/responsive.css?v=6" />
+  <link rel="stylesheet" href="../css/admin.css?v=6" />
 </head>
 <body data-page="admin-dashboard">
   <!-- Auth Loading Gate (hidden once authenticated) -->
@@ -94,6 +94,10 @@
                   <input class="form-input" id="prof_role" name="role" required />
                 </div>
                 <div class="form-group">
+                  <label class="form-label" for="prof_main_interest">Minat Utama</label>
+                  <input class="form-input" id="prof_main_interest" name="main_interest" placeholder="Kosongkan untuk mengikuti Role, atau isi khusus" />
+                </div>
+                <div class="form-group">
                   <label class="form-label" for="prof_location">Lokasi / Domisili</label>
                   <input class="form-input" id="prof_location" name="location" />
                 </div>
@@ -136,7 +140,7 @@
                   <textarea class="form-textarea" id="prof_about_intro" name="about_intro"></textarea>
                 </div>
                 <div class="form-group form-group--full">
-                  <label class="form-label" for="prof_about_interest">About — Ketertarikan pada Frontend</label>
+                  <label class="form-label" for="prof_about_interest">About — Memiliki Ketertarikan Pada</label>
                   <textarea class="form-textarea" id="prof_about_interest" name="about_interest"></textarea>
                 </div>
                 <div class="form-group form-group--full">
@@ -484,10 +488,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/data.js?v=5"></script>
-  <script src="../js/supabase.js?v=5"></script>
-  <script src="../js/auth.js?v=5"></script>
-  <script src="../js/cv.js?v=5"></script>
-  <script src="../js/admin.js?v=5"></script>
+  <script src="../js/data.js?v=6"></script>
+  <script src="../js/supabase.js?v=6"></script>
+  <script src="../js/auth.js?v=6"></script>
+  <script src="../js/cv.js?v=6"></script>
+  <script src="../js/admin.js?v=6"></script>
 </body>
 </html>

@@ -152,7 +152,25 @@
       .upsert({ id: 1, ...payload }, { onConflict: "id" })
       .select()
       .single();
-    if (error) throw error;
+
+    if (error) {
+      if (error.code === "42703" && /main_interest/i.test(error.message || "")) {
+        const fallbackPayload = { ...payload };
+        const hadCustomInterest = Boolean((fallbackPayload.main_interest || "").trim());
+        delete fallbackPayload.main_interest;
+
+        const retry = await sb
+          .from("profiles")
+          .upsert({ id: 1, ...fallbackPayload }, { onConflict: "id" })
+          .select()
+          .single();
+
+        if (retry.error) throw retry.error;
+        return { ...retry.data, _missingMainInterestColumn: hadCustomInterest };
+      }
+      throw error;
+    }
+
     return data;
   }
 

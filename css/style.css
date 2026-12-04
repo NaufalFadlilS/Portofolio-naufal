@@ -119,6 +119,10 @@ button {
    Layout Utilities
    ========================================================================== */
 
+.is-hidden {
+  display: none !important;
+}
+
 .container {
   width: 100%;
   max-width: var(--container-max);
