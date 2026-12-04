@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/style.css?v=7" />
-  <link rel="stylesheet" href="../css/responsive.css?v=7" />
-  <link rel="stylesheet" href="../css/admin.css?v=7" />
+  <link rel="stylesheet" href="../css/style.css?v=8" />
+  <link rel="stylesheet" href="../css/responsive.css?v=8" />
+  <link rel="stylesheet" href="../css/admin.css?v=8" />
 </head>
 <body data-page="admin-dashboard">
   <!-- Auth Loading Gate (hidden once authenticated) -->
@@ -181,12 +181,36 @@
                   <input class="form-input" id="prof_avatar_url" name="avatar_url" placeholder="https://... atau assets/images/profile/foto.jpg" />
                 </div>
                 <div class="form-group form-group--full is-hidden" id="profAvatarPreviewWrap">
-                  <span class="form-label">Pratinjau Foto Profil</span>
-                  <div class="avatar-preview-box">
-                    <img id="profAvatarPreview" src="" alt="Preview foto profil" />
-                  </div>
-                  <div>
-                    <button type="button" class="btn btn--danger" id="clearAvatarBtn" style="margin-top: 0.5rem;">Hapus Foto Profil</button>
+                  <span class="form-label">Atur Posisi &amp; Zoom Foto Profil (Pratinjau Hasil Akhir)</span>
+                  <div class="avatar-cropper">
+                    <div class="avatar-crop-stage" id="avatarCropStage" title="Klik dan geser foto untuk mengatur posisi">
+                      <img id="profAvatarPreview" src="" alt="Preview foto profil" />
+                      <div class="avatar-crop-guide" aria-hidden="true"></div>
+                    </div>
+                    <div class="avatar-crop-controls">
+                      <p class="form-hint" style="font-size: 0.84rem; color: var(--text-secondary);">
+                        Geser foto di dalam kotak untuk memposisikan wajah agar pas dengan tampilan di halaman utama &amp; About.
+                      </p>
+                      <div class="avatar-zoom-row">
+                        <div class="avatar-zoom-head">
+                          <label for="profAvatarZoom">Zoom</label>
+                          <span class="avatar-zoom-value" id="profAvatarZoomValue">1.00x</span>
+                        </div>
+                        <input
+                          type="range"
+                          class="avatar-zoom-slider"
+                          id="profAvatarZoom"
+                          min="1"
+                          max="3"
+                          step="0.05"
+                          value="1"
+                        />
+                      </div>
+                      <div class="form-actions" style="margin-top: 0;">
+                        <button type="button" class="btn btn--ghost btn--sm" id="resetAvatarCropBtn">Reset Posisi</button>
+                        <button type="button" class="btn btn--danger" id="clearAvatarBtn">Hapus Foto Profil</button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -506,10 +530,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/data.js?v=7"></script>
-  <script src="../js/supabase.js?v=7"></script>
-  <script src="../js/auth.js?v=7"></script>
-  <script src="../js/cv.js?v=7"></script>
-  <script src="../js/admin.js?v=7"></script>
+  <script src="../js/data.js?v=8"></script>
+  <script src="../js/supabase.js?v=8"></script>
+  <script src="../js/auth.js?v=8"></script>
+  <script src="../js/cv.js?v=8"></script>
+  <script src="../js/admin.js?v=8"></script>
 </body>
 </html>

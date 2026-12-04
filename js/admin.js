@@ -106,21 +106,176 @@
      1. Profile
      -------------------------------------------------------------------------- */
 
-  function updateAvatarPreview(url) {
+  const avatarCropState = {
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    natW: 0,
+    natH: 0,
+    dirty: false,
+    canExportCanvas: false,
+    isSvg: false,
+    objectUrl: null
+  };
+
+  function getAvatarStageSize() {
+    const stage = document.getElementById("avatarCropStage");
+    return (stage && stage.clientWidth) || 220;
+  }
+
+  function computeAvatarFrame(viewSize) {
+    const { natW, natH, zoom } = avatarCropState;
+    if (!natW || !natH) return null;
+    const baseScale = Math.max(viewSize / natW, viewSize / natH);
+    const effectiveScale = baseScale * zoom;
+    const dispW = natW * effectiveScale;
+    const dispH = natH * effectiveScale;
+    const maxX = Math.max(0, (dispW - viewSize) / 2);
+    const maxY = Math.max(0, (dispH - viewSize) / 2);
+
+    avatarCropState.offsetX = Math.max(-maxX, Math.min(maxX, avatarCropState.offsetX));
+    avatarCropState.offsetY = Math.max(-maxY, Math.min(maxY, avatarCropState.offsetY));
+
+    return {
+      dispW,
+      dispH,
+      drawX: (viewSize - dispW) / 2 + avatarCropState.offsetX,
+      drawY: (viewSize - dispH) / 2 + avatarCropState.offsetY
+    };
+  }
+
+  function applyAvatarCropTransform() {
+    const img = document.getElementById("profAvatarPreview");
+    if (!img) return;
+    const frame = computeAvatarFrame(getAvatarStageSize());
+    if (!frame) return;
+    img.style.width = `${frame.dispW}px`;
+    img.style.height = `${frame.dispH}px`;
+    img.style.transform = `translate3d(${frame.drawX}px, ${frame.drawY}px, 0)`;
+  }
+
+  function resetAvatarCropPosition(markDirty) {
+    avatarCropState.zoom = 1;
+    avatarCropState.offsetX = 0;
+    avatarCropState.offsetY = 0;
+    avatarCropState.dirty = Boolean(markDirty);
+    const slider = document.getElementById("profAvatarZoom");
+    const zoomLabel = document.getElementById("profAvatarZoomValue");
+    if (slider) slider.value = "1";
+    if (zoomLabel) zoomLabel.textContent = "1.00x";
+    applyAvatarCropTransform();
+  }
+
+  function exportCroppedAvatarFile() {
+    return new Promise((resolve, reject) => {
+      const img = document.getElementById("profAvatarPreview");
+      const viewSize = getAvatarStageSize();
+      const frame = computeAvatarFrame(viewSize);
+      if (!img || !frame || !avatarCropState.natW) {
+        reject(new Error("Gambar foto profil belum siap diproses."));
+        return;
+      }
+
+      const exportSize = 800;
+      const ratio = exportSize / viewSize;
+      const canvas = document.createElement("canvas");
+      canvas.width = exportSize;
+      canvas.height = exportSize;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Canvas tidak didukung di browser ini."));
+        return;
+      }
+
+      ctx.fillStyle = "#111722";
+      ctx.fillRect(0, 0, exportSize, exportSize);
+      ctx.drawImage(
+        img,
+        frame.drawX * ratio,
+        frame.drawY * ratio,
+        frame.dispW * ratio,
+        frame.dispH * ratio
+      );
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error("Gagal menghasilkan file foto profil."));
+            return;
+          }
+          resolve(new File([blob], "avatar-cropped.jpg", { type: "image/jpeg" }));
+        },
+        "image/jpeg",
+        0.92
+      );
+    });
+  }
+
+  function updateAvatarPreview(url, options) {
+    const opts = options || {};
     const wrap = document.getElementById("profAvatarPreviewWrap");
     const img = document.getElementById("profAvatarPreview");
     if (!wrap || !img) return;
-    if (url) {
-      const resolved =
-        url.startsWith("http") || url.startsWith("blob:") || url.startsWith("../") || url.startsWith("/")
-          ? url
-          : `../${url}`;
-      img.src = resolved;
-      wrap.classList.remove("is-hidden");
-    } else {
-      img.src = "";
-      wrap.classList.add("is-hidden");
+
+    if (avatarCropState.objectUrl && avatarCropState.objectUrl !== url) {
+      URL.revokeObjectURL(avatarCropState.objectUrl);
+      avatarCropState.objectUrl = null;
     }
+
+    avatarCropState.natW = 0;
+    avatarCropState.natH = 0;
+    avatarCropState.isSvg = Boolean(opts.isSvg);
+    resetAvatarCropPosition(opts.isNewFile);
+
+    if (!url) {
+      avatarCropState.canExportCanvas = false;
+      img.removeAttribute("crossorigin");
+      img.removeAttribute("src");
+      img.style.width = "";
+      img.style.height = "";
+      img.style.transform = "";
+      wrap.classList.add("is-hidden");
+      return;
+    }
+
+    const resolved =
+      url.startsWith("http") || url.startsWith("blob:") || url.startsWith("../") || url.startsWith("/")
+        ? url
+        : `../${url}`;
+
+    if (resolved.startsWith("blob:")) {
+      avatarCropState.objectUrl = resolved;
+    }
+
+    let triedCors = false;
+    const attachHandlers = (allowCorsExport) => {
+      avatarCropState.canExportCanvas = allowCorsExport && !avatarCropState.isSvg;
+      img.onload = () => {
+        avatarCropState.natW = img.naturalWidth || 0;
+        avatarCropState.natH = img.naturalHeight || 0;
+        applyAvatarCropTransform();
+      };
+      img.onerror = () => {
+        if (triedCors) {
+          triedCors = false;
+          img.removeAttribute("crossorigin");
+          attachHandlers(false);
+          img.src = resolved;
+        }
+      };
+    };
+
+    if (resolved.startsWith("http") && !avatarCropState.isSvg) {
+      triedCors = true;
+      img.crossOrigin = "anonymous";
+      attachHandlers(true);
+    } else {
+      img.removeAttribute("crossorigin");
+      attachHandlers(true);
+    }
+
+    img.src = resolved;
+    wrap.classList.remove("is-hidden");
   }
 
   function populateProfileForm(profile) {
@@ -164,7 +319,11 @@
 
     const avatarFileInput = document.getElementById("prof_avatar_file");
     if (avatarFileInput) avatarFileInput.value = "";
-    updateAvatarPreview((profile.avatar_url || "").trim());
+    const savedAvatarUrl = (profile.avatar_url || "").trim();
+    updateAvatarPreview(savedAvatarUrl, {
+      isNewFile: false,
+      isSvg: /\.svg($|\?)/i.test(savedAvatarUrl)
+    });
   }
 
   function initProfileForm() {
@@ -174,19 +333,79 @@
     const avatarFileInput = document.getElementById("prof_avatar_file");
     const avatarUrlInput = document.getElementById("prof_avatar_url");
     const clearAvatarBtn = document.getElementById("clearAvatarBtn");
+    const resetCropBtn = document.getElementById("resetAvatarCropBtn");
+    const zoomSlider = document.getElementById("profAvatarZoom");
+    const zoomValueEl = document.getElementById("profAvatarZoomValue");
+    const cropStage = document.getElementById("avatarCropStage");
+
+    if (cropStage) {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startOffsetX = 0;
+      let startOffsetY = 0;
+
+      cropStage.addEventListener("pointerdown", (event) => {
+        if (!avatarCropState.natW) return;
+        dragging = true;
+        startX = event.clientX;
+        startY = event.clientY;
+        startOffsetX = avatarCropState.offsetX;
+        startOffsetY = avatarCropState.offsetY;
+        cropStage.classList.add("is-dragging");
+        if (cropStage.setPointerCapture) {
+          cropStage.setPointerCapture(event.pointerId);
+        }
+      });
+
+      cropStage.addEventListener("pointermove", (event) => {
+        if (!dragging) return;
+        avatarCropState.offsetX = startOffsetX + (event.clientX - startX);
+        avatarCropState.offsetY = startOffsetY + (event.clientY - startY);
+        avatarCropState.dirty = true;
+        applyAvatarCropTransform();
+      });
+
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        cropStage.classList.remove("is-dragging");
+      };
+
+      cropStage.addEventListener("pointerup", stopDrag);
+      cropStage.addEventListener("pointercancel", stopDrag);
+    }
+
+    if (zoomSlider) {
+      zoomSlider.addEventListener("input", () => {
+        const val = Math.max(1, Math.min(3, parseFloat(zoomSlider.value) || 1));
+        avatarCropState.zoom = val;
+        avatarCropState.dirty = true;
+        if (zoomValueEl) zoomValueEl.textContent = `${val.toFixed(2)}x`;
+        applyAvatarCropTransform();
+      });
+    }
+
+    if (resetCropBtn) {
+      resetCropBtn.addEventListener("click", () => {
+        resetAvatarCropPosition(true);
+      });
+    }
 
     if (avatarFileInput) {
       avatarFileInput.addEventListener("change", () => {
         const file = avatarFileInput.files && avatarFileInput.files[0];
         if (file) {
-          updateAvatarPreview(URL.createObjectURL(file));
+          const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "");
+          updateAvatarPreview(URL.createObjectURL(file), { isNewFile: true, isSvg });
         }
       });
     }
 
     if (avatarUrlInput) {
       avatarUrlInput.addEventListener("input", () => {
-        updateAvatarPreview(avatarUrlInput.value.trim());
+        const val = avatarUrlInput.value.trim();
+        updateAvatarPreview(val, { isNewFile: false, isSvg: /\.svg($|\?)/i.test(val) });
       });
     }
 
@@ -208,7 +427,20 @@
       try {
         let avatarUrl = form.avatar_url ? form.avatar_url.value.trim() : "";
         const avatarFile = avatarFileInput && avatarFileInput.files && avatarFileInput.files[0];
-        if (avatarFile) {
+
+        if (avatarFile && avatarFile.type === "image/svg+xml") {
+          submitBtn.textContent = "Mengunggah foto...";
+          avatarUrl = await window.SupabasePortfolio.uploadProfileImage(avatarFile);
+        } else if (avatarCropState.canExportCanvas && (avatarFile || avatarCropState.dirty)) {
+          submitBtn.textContent = "Memproses & mengunggah foto...";
+          let fileToUpload = avatarFile;
+          try {
+            fileToUpload = await exportCroppedAvatarFile();
+          } catch (cropErr) {
+            if (!fileToUpload) throw cropErr;
+          }
+          avatarUrl = await window.SupabasePortfolio.uploadProfileImage(fileToUpload);
+        } else if (avatarFile) {
           submitBtn.textContent = "Mengunggah foto...";
           avatarUrl = await window.SupabasePortfolio.uploadProfileImage(avatarFile);
         }
